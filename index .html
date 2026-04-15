@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassRoom Pro — Gestión Académica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+/* =============================================
+   ClassRoom Pro — CSS Embebido
+   Paleta: Índigo + Naranja cálido + Blanco
+   Fuente: Nunito / Nunito Sans
+   ============================================= */
+:root{
+  --indigo:#3b4fd8;--indigo-dark:#2a3ab5;--indigo-deep:#1a2580;
+  --indigo-soft:#eef0ff;--indigo-mid:#c5caff;
+  --orange:#ff6b35;--orange-soft:#fff3ee;--orange-dark:#d94f1a;
+  --green:#16a34a;--green-soft:#dcfce7;
+  --red:#dc2626;--red-soft:#fee2e2;
+  --bg:#f4f6ff;--surface:#ffffff;--surface2:#f0f2ff;
+  --border:#dde1f5;--text:#1a1f5e;--text2:#4a5180;--text3:#9198c0;
+  --sidebar-w:270px;--radius:16px;--radius-sm:10px;--radius-xs:6px;
+  --shadow:0 4px 24px rgba(59,79,216,.10);
+  --shadow-sm:0 2px 8px rgba(59,79,216,.08);
+  --shadow-lg:0 8px 40px rgba(59,79,216,.16);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Nunito Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* ===== AUTH ===== */
+#screen-auth{
+  align-items:center;justify-content:center;flex-direction:column;
+  background:linear-gradient(135deg,#1a2580 0%,#3b4fd8 55%,#6b7fff 100%);
+  position:relative;overflow:hidden;padding:1rem;
+}
+#screen-auth::before{
+  content:'';position:absolute;
+  width:700px;height:700px;background:rgba(255,255,255,.07);
+  border-radius:50%;top:-250px;right:-200px;pointer-events:none;
+}
+#screen-auth::after{
+  content:'';position:absolute;
+  width:500px;height:500px;background:rgba(255,107,53,.12);
+  border-radius:50%;bottom:-200px;left:-150px;pointer-events:none;
+}
+.auth-deco{
+  position:absolute;opacity:.07;pointer-events:none;
+  user-select:none;font-size:70px;
+}
+.auth-deco.d1{top:6%;left:4%;transform:rotate(-15deg)}
+.auth-deco.d2{top:10%;right:6%;transform:rotate(20deg);font-size:90px}
+.auth-deco.d3{bottom:10%;left:10%;transform:rotate(10deg)}
+.auth-deco.d4{bottom:6%;right:5%;transform:rotate(-20deg);font-size:55px}
+
+.auth-panel{
+  position:relative;z-index:1;background:var(--surface);
+  border-radius:24px;padding:2.5rem 2rem;
+  width:100%;max-width:420px;
+  box-shadow:0 32px 80px rgba(0,0,0,.30);
+  animation:authAppear .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes authAppear{
+  from{opacity:0;transform:translateY(28px) scale(.95)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.auth-brand{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:1.75rem;justify-content:center;
+}
+.brand-icon{
+  width:42px;height:42px;
+  background:linear-gradient(135deg,var(--indigo),var(--indigo-dark));
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:#fff;
+  box-shadow:0 4px 14px rgba(59,79,216,.40);flex-shrink:0;
+}
+.brand-name{
+  font-family:'Nunito',sans-serif;font-size:20px;
+  font-weight:900;color:var(--text);letter-spacing:-.3px;
+}
+.auth-view{display:none}
+.auth-view.active{display:block}
+.auth-title{
+  font-family:'Nunito',sans-serif;font-size:24px;font-weight:900;
+  color:var(--text);margin-bottom:4px;text-align:center;
+}
+.auth-sub{color:var(--text3);font-size:14px;text-align:center;margin-bottom:1.5rem}
+.auth-switch{text-align:center;margin-top:1rem;color:var(--text2);font-size:14px;font-weight:600}
+.auth-switch a{color:var(--indigo);text-decoration:none;font-weight:800}
+.auth-switch a:hover{text-decoration:underline}
+
+/* FORMS */
+.form-group{margin-bottom:1rem}
+.form-group label{
+  display:block;font-size:12px;font-weight:800;color:var(--text2);
+  margin-bottom:6px;letter-spacing:.05em;text-transform:uppercase;
+}
+.form-group input,.form-group select{
+  width:100%;background:var(--surface2);border:2px solid var(--border);
+  border-radius:var(--radius-sm);padding:11px 14px;
+  font-family:'Nunito Sans',sans-serif;font-size:15px;color:var(--text);
+  outline:none;transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.form-group input:focus,.form-group select:focus{
+  border-color:var(--indigo);background:#fff;
+  box-shadow:0 0 0 4px rgba(59,79,216,.10);
+}
+.form-group input::placeholder{color:var(--text3)}
+select option{background:#fff}
+
+/* BUTTONS */
+.btn-primary{
+  width:100%;
+  background:linear-gradient(135deg,var(--indigo) 0%,var(--indigo-dark) 100%);
+  color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:13px 20px;font-family:'Nunito',sans-serif;
+  font-size:15px;font-weight:800;cursor:pointer;
+  transition:transform .15s,box-shadow .2s;
+  box-shadow:0 4px 16px rgba(59,79,216,.30);
+  margin-top:6px;letter-spacing:.2px;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(59,79,216,.40)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary.small{width:auto;padding:9px 18px;font-size:13px;margin-top:0}
+.btn-secondary{
+  background:var(--surface2);border:2px solid var(--border);
+  border-radius:var(--radius-sm);padding:11px 20px;
+  color:var(--text2);font-family:'Nunito',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.btn-secondary:hover{background:var(--indigo-soft);border-color:var(--indigo-mid);color:var(--indigo)}
+.btn-danger{
+  background:linear-gradient(135deg,#ef4444,#dc2626);border:none;
+  border-radius:var(--radius-sm);padding:11px 20px;color:#fff;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;
+  cursor:pointer;box-shadow:0 4px 12px rgba(220,38,38,.30);
+  transition:transform .15s,box-shadow .2s;
+}
+.btn-danger:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(220,38,38,.40)}
+
+/* LAYOUT */
+#screen-dashboard,#screen-session{flex-direction:row}
+
+.sidebar{
+  width:var(--sidebar-w);min-height:100vh;
+  background:linear-gradient(180deg,var(--indigo-deep) 0%,var(--indigo) 100%);
+  display:flex;flex-direction:column;padding:1.5rem 1rem;
+  flex-shrink:0;position:sticky;top:0;height:100vh;
+  overflow-y:auto;box-shadow:4px 0 24px rgba(26,37,128,.18);z-index:100;
+}
+.sidebar-top{flex:1;display:flex;flex-direction:column;gap:1rem}
+.sidebar-bottom{
+  display:flex;flex-direction:column;gap:8px;padding-top:1rem;
+  border-top:1px solid rgba(255,255,255,.12);
+}
+.sidebar-brand{
+  display:flex;align-items:center;gap:10px;
+  padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.12);
+}
+.sidebar-brand .brand-icon{background:rgba(255,255,255,.15);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.sidebar-brand .brand-name{color:#fff;font-size:16px}
+.user-card{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--radius-sm);padding:10px 12px;
+}
+.user-avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),var(--orange-dark));
+  color:#fff;font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;box-shadow:0 2px 8px rgba(255,107,53,.40);
+}
+.user-name{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.user-email{font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+
+.btn-create-session{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,var(--orange),var(--orange-dark));
+  color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:12px 14px;font-family:'Nunito',sans-serif;
+  font-size:14px;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 16px rgba(255,107,53,.40);
+  transition:transform .15s,box-shadow .2s;
+}
+.btn-create-session:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,53,.50)}
+.btn-icon{font-size:18px}
+
+.btn-back{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);
+  border-radius:var(--radius-xs);padding:9px 12px;
+  color:rgba(255,255,255,.80);font-family:'Nunito',sans-serif;
+  font-size:13px;font-weight:700;cursor:pointer;
+  transition:background .2s,color .2s;width:100%;text-align:left;
+}
+.btn-back:hover{background:rgba(255,255,255,.18);color:#fff}
+
+.session-info-panel{
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--radius-sm);padding:10px 12px;
+}
+.session-label{font-size:10px;text-transform:uppercase;letter-spacing:.10em;color:rgba(255,255,255,.50);margin-bottom:4px;font-weight:800}
+.session-title-panel{font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#fff;line-height:1.3}
+
+.session-nav{display:flex;flex-direction:column;gap:4px}
+.nav-btn{
+  background:transparent;border:none;border-radius:var(--radius-xs);
+  padding:10px 12px;color:rgba(255,255,255,.65);
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;
+  text-align:left;cursor:pointer;
+  transition:background .2s,color .2s;
+  display:flex;align-items:center;gap:8px;
+}
+.nav-btn:hover{background:rgba(255,255,255,.10);color:#fff}
+.nav-btn.active{
+  background:rgba(255,255,255,.16);color:#fff;font-weight:900;
+  border-left:3px solid var(--orange);padding-left:9px;
+}
+.btn-logout{
+  display:flex;align-items:center;gap:8px;background:transparent;
+  border:1px solid rgba(255,255,255,.15);border-radius:var(--radius-xs);
+  padding:9px 12px;color:rgba(255,255,255,.55);
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:background .2s,color .2s,border-color .2s;width:100%;
+}
+.btn-logout:hover{color:#fca5a5;border-color:rgba(239,68,68,.40);background:rgba(239,68,68,.08)}
+.btn-pdf{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(22,163,74,.14);border:1px solid rgba(22,163,74,.30);
+  border-radius:var(--radius-xs);padding:9px 12px;color:#86efac;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:background .2s;width:100%;
+}
+.btn-pdf:hover{background:rgba(22,163,74,.24)}
+
+/* DASHBOARD MAIN */
+.dash-main{flex:1;padding:2rem;overflow-y:auto;min-width:0}
+.dash-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.75rem;flex-wrap:wrap;gap:10px;
+}
+.dash-header h2{
+  font-family:'Nunito',sans-serif;font-size:26px;font-weight:900;
+  color:var(--text);letter-spacing:-.5px;
+}
+.session-count{
+  background:var(--indigo-soft);color:var(--indigo);
+  font-size:12px;font-weight:800;padding:4px 14px;
+  border-radius:999px;border:1.5px solid var(--indigo-mid);
+}
+.sessions-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;
+}
+.session-card{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:var(--radius);padding:1.5rem;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.session-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--indigo),var(--orange));
+}
+.session-card:hover{border-color:var(--indigo-mid);transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.session-card-name{
+  font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;
+  color:var(--text);margin-bottom:4px;margin-top:6px;
+}
+.session-card-desc{font-size:13px;color:var(--text3);margin-bottom:1rem}
+.session-card-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem}
+.meta-badge{
+  background:var(--indigo-soft);color:var(--indigo);
+  font-size:11px;font-weight:800;padding:3px 10px;
+  border-radius:999px;border:1.5px solid var(--indigo-mid);
+}
+.session-card-actions{display:flex;gap:8px}
+.btn-enter{
+  flex:1;background:linear-gradient(135deg,var(--indigo),var(--indigo-dark));
+  color:#fff;border:none;border-radius:var(--radius-xs);
+  padding:9px 14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;
+  cursor:pointer;box-shadow:0 3px 10px rgba(59,79,216,.25);
+  transition:transform .15s,box-shadow .2s;
+}
+.btn-enter:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(59,79,216,.35)}
+.btn-delete-card{
+  background:var(--red-soft);border:1.5px solid #fca5a5;
+  border-radius:var(--radius-xs);padding:9px 12px;
+  color:var(--red);font-size:14px;cursor:pointer;
+  transition:background .2s,transform .15s;
+}
+.btn-delete-card:hover{background:#fecaca;transform:translateY(-1px)}
+
+/* SESSION MAIN */
+.session-main{flex:1;padding:2rem;overflow-y:auto;min-width:0}
+.tab-panel{display:none;animation:tabIn .25s ease}
+.tab-panel.active{display:block}
+@keyframes tabIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.panel-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.5rem;flex-wrap:wrap;gap:10px;
+}
+.panel-header h2{font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;color:var(--text)}
+
+/* CARD LIST */
+.card-list{display:flex;flex-direction:column;gap:10px}
+.item-card{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:var(--radius-sm);padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  transition:border-color .2s,box-shadow .2s;
+  animation:itemIn .25s ease;
+}
+@keyframes itemIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.item-card:hover{border-color:var(--indigo-mid);box-shadow:var(--shadow-sm)}
+.item-left{display:flex;align-items:center;gap:12px}
+.item-num{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--indigo-soft);color:var(--indigo);
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;border:2px solid var(--indigo-mid);
+}
+.item-name{font-size:15px;font-weight:700;color:var(--text)}
+.item-meta{font-size:12px;color:var(--text3);margin-top:2px}
+.type-badge{
+  display:inline-block;font-size:11px;font-weight:800;
+  padding:2px 10px;border-radius:999px;margin-right:6px;
+}
+.type-Tarea{background:#e0f2fe;color:#0369a1}
+.type-Examen{background:#fef9c3;color:#854d0e}
+.type-Exposici-n,.type-Exposición{background:#fce7f3;color:#9d174d}
+.type-Proyecto{background:#dcfce7;color:#166534}
+.type-Participaci-n,.type-Participación{background:#ede9fe;color:#5b21b6}
+.period-badge{
+  font-size:11px;font-weight:800;background:var(--orange-soft);
+  color:var(--orange-dark);padding:2px 10px;border-radius:999px;
+  border:1px solid #fcd5c0;
+}
+.item-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-icon-sm{
+  background:var(--red-soft);border:1.5px solid #fca5a5;
+  border-radius:var(--radius-xs);padding:6px 10px;
+  color:var(--red);font-size:13px;font-weight:800;cursor:pointer;
+  transition:background .15s,transform .1s;
+}
+.btn-icon-sm:hover{background:#fecaca;transform:scale(1.05)}
+
+/* GRADES */
+.period-block{margin-bottom:2.5rem}
+.period-title{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;
+  color:var(--indigo);margin-bottom:1rem;padding:9px 18px;
+  background:var(--indigo-soft);border-radius:999px;
+  border:2px solid var(--indigo-mid);
+}
+.grades-table-wrap{
+  overflow-x:auto;border-radius:var(--radius-sm);
+  border:2px solid var(--border);box-shadow:var(--shadow-sm);
+}
+.grades-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface)}
+.grades-table th{
+  background:linear-gradient(135deg,var(--indigo-deep),var(--indigo));
+  color:#fff;font-family:'Nunito',sans-serif;font-weight:800;
+  padding:12px 16px;text-align:left;
+  border-right:1px solid rgba(255,255,255,.10);
+  white-space:nowrap;font-size:12px;letter-spacing:.03em;
+}
+.grades-table td{
+  padding:10px 16px;border-bottom:1px solid var(--border);
+  border-right:1px solid var(--border);color:var(--text);vertical-align:middle;
+}
+.grades-table tr:hover td{background:var(--indigo-soft)}
+.grades-table tr:last-child td{border-bottom:none}
+.grade-input{
+  background:var(--surface2);border:2px solid var(--border);
+  border-radius:var(--radius-xs);padding:6px 8px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;
+  color:var(--text);width:70px;text-align:center;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.grade-input:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(59,79,216,.12);background:#fff}
+.avg-cell{font-family:'Nunito',sans-serif;font-weight:900;font-size:14px}
+.avg-pass{color:var(--green)}
+.avg-fail{color:var(--red)}
+
+/* MODALS */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(26,37,128,.40);
+  backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;padding:1rem;animation:overlayIn .2s ease;
+}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.modal-overlay.hidden{display:none!important}
+.modal{
+  background:var(--surface);border-radius:20px;padding:2rem;
+  width:100%;max-width:440px;
+  box-shadow:0 24px 80px rgba(26,37,128,.25);
+  animation:modalSlide .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalSlide{from{transform:translateY(20px) scale(.96);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.modal-danger{border-top:4px solid var(--red)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-header h3{font-family:'Nunito',sans-serif;font-size:19px;font-weight:900;color:var(--text)}
+.modal-close{
+  background:var(--surface2);border:2px solid var(--border);
+  border-radius:50%;width:32px;height:32px;color:var(--text2);font-size:14px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .2s,color .2s;
+}
+.modal-close:hover{background:var(--red-soft);color:var(--red);border-color:#fca5a5}
+.modal-text{font-size:14px;color:var(--text2);margin-bottom:1rem;line-height:1.6}
+.modal-text strong{color:var(--red);font-weight:800}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:1.5rem;flex-wrap:wrap}
+
+/* MESSAGES */
+.msg-error{
+  background:var(--red-soft);border:1.5px solid #fca5a5;
+  border-radius:var(--radius-xs);padding:9px 14px;
+  font-size:13px;font-weight:700;color:#991b1b;margin-top:8px;
+}
+.msg-success{
+  background:var(--green-soft);border:1.5px solid #86efac;
+  border-radius:var(--radius-xs);padding:9px 14px;
+  font-size:13px;font-weight:700;color:#166534;margin-top:8px;
+}
+.hidden{display:none!important}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:28px;right:28px;
+  border-radius:var(--radius-sm);padding:13px 20px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;
+  color:#fff;z-index:2000;
+  animation:toastIn .35s cubic-bezier(.34,1.56,.64,1);
+  max-width:320px;box-shadow:0 8px 32px rgba(26,37,128,.25);
+  display:flex;align-items:center;gap:8px;background:var(--text);
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.toast.success{background:linear-gradient(135deg,#166534,#15803d)}
+.toast.error{background:linear-gradient(135deg,#991b1b,#b91c1c)}
+
+/* EMPTY STATE */
+.empty-state{
+  text-align:center;padding:4rem 2rem;
+  background:var(--surface);border-radius:var(--radius);
+  border:2px dashed var(--border);
+}
+.empty-icon{font-size:52px;margin-bottom:1rem}
+.empty-state p{font-size:15px;line-height:1.7;color:var(--text2);font-weight:600}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--indigo-mid);border-radius:3px}
+
+/* MOBILE TOPBAR */
+.mobile-topbar{
+  display:none;
+  background:linear-gradient(135deg,var(--indigo-deep),var(--indigo));
+  padding:12px 1rem;align-items:center;justify-content:space-between;gap:10px;
+  position:sticky;top:0;z-index:150;
+  box-shadow:0 2px 12px rgba(26,37,128,.20);flex-shrink:0;
+}
+.mobile-topbar .brand-name{color:#fff;font-size:16px}
+.mobile-topbar .user-avatar{width:34px;height:34px;font-size:13px}
+.mobile-session-name{
+  font-size:13px;color:rgba(255,255,255,.75);font-weight:700;
+  flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.mobile-pdf-btn{
+  background:rgba(22,163,74,.20);border:1px solid rgba(22,163,74,.35);
+  border-radius:var(--radius-xs);padding:6px 10px;color:#86efac;
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;
+}
+
+/* === RESPONSIVE TABLET ≤ 900px === */
+@media(max-width:900px){
+  :root{--sidebar-w:220px}
+  .dash-main,.session-main{padding:1.25rem}
+  .sessions-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+}
+
+/* === RESPONSIVE MÓVIL ≤ 640px === */
+@media(max-width:640px){
+  .mobile-topbar{display:flex}
+  #screen-dashboard,#screen-session{flex-direction:column}
+
+  .sidebar{
+    position:fixed;bottom:0;left:0;right:0;top:auto;
+    width:100%;height:60px;min-height:unset;
+    flex-direction:row;padding:0 8px;
+    border-radius:18px 18px 0 0;
+    box-shadow:0 -4px 20px rgba(26,37,128,.20);
+    z-index:200;overflow:visible;
+    align-items:center;justify-content:center;
+  }
+  .sidebar-top,.sidebar-bottom{all:unset}
+
+  #screen-dashboard .sidebar{display:flex;gap:8px;justify-content:center;align-items:center}
+  #screen-dashboard .sidebar > *{display:none}
+  #screen-dashboard .sidebar .btn-create-session{
+    display:flex;flex:1;max-width:260px;font-size:13px;
+    padding:10px;justify-content:center;
+  }
+  #screen-dashboard .sidebar .btn-logout{
+    display:flex;width:auto;padding:10px 14px;
+    font-size:12px;border-radius:var(--radius-xs);
+  }
+
+  #screen-session .sidebar{display:flex;justify-content:space-around;align-items:center}
+  #screen-session .sidebar > *{display:none}
+  #screen-session .session-nav{
+    display:flex!important;flex-direction:row;gap:4px;width:100%;
+  }
+  #screen-session .nav-btn{
+    flex:1;flex-direction:column;gap:2px;
+    font-size:10px;padding:6px 4px;
+    text-align:center;justify-content:center;align-items:center;
+    border-left:none!important;
+  }
+  #screen-session .nav-btn.active{box-shadow:inset 0 3px 0 var(--orange);padding-left:4px}
+
+  .dash-main,.session-main{padding:1rem 1rem 80px}
+  .auth-panel{padding:2rem 1.25rem}
+  .auth-title{font-size:21px}
+  .sessions-grid{grid-template-columns:1fr}
+  .modal{padding:1.5rem;border-radius:16px}
+  .modal-footer{flex-direction:column}
+  .modal-footer button{width:100%}
+  .panel-header{flex-direction:column;align-items:flex-start}
+  .grades-table th,.grades-table td{padding:8px 10px;font-size:12px}
+  .grade-input{width:58px;font-size:12px;padding:5px 4px}
+  .toast{bottom:72px;right:12px;left:12px;max-width:none;font-size:13px}
+}
+
+/* GRADES SEARCH BAR */
+.grades-search-wrap{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:var(--radius-sm);padding:10px 14px;
+  margin-bottom:1.25rem;
+  transition:border-color .2s,box-shadow .2s;
+}
+.grades-search-wrap:focus-within{
+  border-color:var(--indigo);
+  box-shadow:0 0 0 4px rgba(59,79,216,.10);
+}
+.search-icon{font-size:16px;flex-shrink:0}
+.grades-search-input{
+  flex:1;border:none;outline:none;background:transparent;
+  font-family:'Nunito Sans',sans-serif;font-size:15px;color:var(--text);
+}
+.grades-search-input::placeholder{color:var(--text3)}
+.search-clear{
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:50%;width:24px;height:24px;
+  color:var(--text3);font-size:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,color .15s;flex-shrink:0;
+}
+.search-clear:hover{background:var(--red-soft);color:var(--red);border-color:#fca5a5}
+.no-results-row td{
+  text-align:center;padding:1.5rem;color:var(--text3);
+  font-style:italic;font-size:13px;
+}
+
+/* SETTINGS BUTTON */
+.btn-settings{
+  display:flex;align-items:center;gap:8px;background:transparent;
+  border:1px solid rgba(255,255,255,.20);border-radius:var(--radius-xs);
+  padding:9px 12px;color:rgba(255,255,255,.70);
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:background .2s,color .2s,border-color .2s;width:100%;
+}
+.btn-settings:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+
+/* SETTINGS MODAL */
+.modal-settings-wide{max-width:500px}
+
+.settings-tabs{
+  display:flex;gap:4px;background:var(--surface2);
+  border-radius:var(--radius-sm);padding:4px;
+  margin-bottom:1.5rem;
+}
+.stab-btn{
+  flex:1;background:transparent;border:none;border-radius:8px;
+  padding:9px 8px;font-family:'Nunito',sans-serif;
+  font-size:13px;font-weight:700;color:var(--text2);
+  cursor:pointer;transition:background .2s,color .2s;
+  white-space:nowrap;
+}
+.stab-btn:hover{color:var(--indigo)}
+.stab-btn.active{
+  background:var(--surface);color:var(--indigo);
+  box-shadow:0 2px 8px rgba(59,79,216,.12);
+}
+
+.stab-panel{display:none}
+.stab-panel.active{display:block;animation:tabIn .2s ease}
+
+.settings-section-title{
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;
+  color:var(--text3);text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:1.1rem;
+}
+
+.settings-avatar-row{
+  display:flex;align-items:center;gap:14px;
+  background:var(--indigo-soft);border:2px solid var(--indigo-mid);
+  border-radius:var(--radius-sm);padding:12px 16px;
+  margin-bottom:1.25rem;
+}
+.settings-avatar{
+  width:52px;height:52px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--indigo),var(--indigo-dark));
+  color:#fff;font-family:'Nunito',sans-serif;font-weight:900;font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(59,79,216,.30);
+}
+.settings-avatar-name{font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;color:var(--text)}
+.settings-avatar-email{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* Password visibility toggle */
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:44px}
+.pass-toggle{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;font-size:15px;
+  padding:4px;color:var(--text3);transition:color .15s;
+}
+.pass-toggle:hover{color:var(--indigo)}
+
+/* Password strength bar */
+.pass-strength-wrap{
+  display:flex;align-items:center;gap:10px;margin-top:-6px;margin-bottom:10px;
+}
+.pass-strength-bar{
+  flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;
+}
+.pass-strength-bar div{
+  height:100%;border-radius:3px;
+  transition:width .3s,background .3s;
+}
+#pass-strength-label{font-size:12px;font-weight:800;flex-shrink:0}
+
+/* IMPORT PANEL */
+.import-panel{
+  background:var(--surface);border:2px solid var(--indigo-mid);
+  border-radius:var(--radius);padding:1.25rem 1.5rem;
+  margin-bottom:1.25rem;
+  animation:tabIn .25s ease;
+  box-shadow:var(--shadow);
+}
+.import-panel-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.75rem;
+}
+.import-panel-title{
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;
+  color:var(--indigo);
+}
+.import-close{
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:50%;width:28px;height:28px;color:var(--text2);font-size:12px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .2s,color .2s;flex-shrink:0;
+}
+.import-close:hover{background:var(--red-soft);color:var(--red);border-color:#fca5a5}
+.import-hint{
+  font-size:13px;color:var(--text2);margin-bottom:.9rem;line-height:1.6;
+}
+.import-hint code{
+  background:var(--indigo-soft);color:var(--indigo);border-radius:4px;
+  padding:1px 5px;font-size:12px;font-weight:700;
+}
+.import-textarea{
+  width:100%;background:var(--surface2);border:2px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  font-family:'Nunito Sans',sans-serif;font-size:14px;color:var(--text);
+  resize:vertical;min-height:120px;outline:none;
+  transition:border-color .2s,box-shadow .2s;line-height:1.7;
+}
+.import-textarea:focus{
+  border-color:var(--indigo);background:#fff;
+  box-shadow:0 0 0 4px rgba(59,79,216,.10);
+}
+.import-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:.9rem;flex-wrap:wrap;gap:10px;
+}
+.import-count{
+  font-size:13px;font-weight:700;color:var(--text3);
+}
+.import-defaults-row{
+  display:flex;gap:12px;margin-bottom:.9rem;flex-wrap:wrap;
+}
+.import-defaults-row .form-group select{font-size:14px}
+/* ===== ASISTENCIA ===== */
+.att-period-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:var(--radius-sm);padding:10px 16px;
+  margin-bottom:1.25rem;flex-wrap:wrap;gap:10px;
+}
+.att-period-info{font-size:13px;font-weight:700;color:var(--text2)}
+.att-period-info strong{color:var(--indigo)}
+
+.att-table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:2px solid var(--border);box-shadow:var(--shadow-sm);margin-bottom:1.5rem;}
+.att-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);min-width:500px;}
+.att-table th{
+  background:linear-gradient(135deg,var(--indigo-deep),var(--indigo));
+  color:#fff;font-family:'Nunito',sans-serif;font-weight:800;
+  padding:10px 14px;text-align:center;
+  border-right:1px solid rgba(255,255,255,.10);font-size:12px;
+  white-space:nowrap;
+}
+.att-table th.att-th-name{text-align:left;min-width:160px;}
+.att-table td{
+  padding:8px 10px;border-bottom:1px solid var(--border);
+  border-right:1px solid var(--border);text-align:center;vertical-align:middle;
+}
+.att-table td.att-td-name{
+  font-weight:700;color:var(--text);text-align:left;padding-left:14px;
+  white-space:nowrap;
+}
+.att-table tr:hover td{background:var(--indigo-soft)}
+.att-table tr:last-child td{border-bottom:none}
+.att-table th.holiday{background:linear-gradient(135deg,#6b7fff,#8b9fff)!important}
+.att-table td.holiday{background:#f8f9ff!important;color:var(--text3);font-size:11px;pointer-events:none;}
+
+/* Botones P / A */
+.att-btn-wrap{display:flex;gap:4px;justify-content:center;}
+.att-btn{
+  width:30px;height:28px;border-radius:6px;border:2px solid transparent;
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;
+  cursor:pointer;transition:all .15s;
+}
+.att-btn.p-btn{background:var(--green-soft);color:var(--green);border-color:#86efac;}
+.att-btn.p-btn:hover,.att-btn.p-btn.active{background:var(--green);color:#fff;border-color:var(--green);transform:scale(1.1);}
+.att-btn.a-btn{background:var(--red-soft);color:var(--red);border-color:#fca5a5;}
+.att-btn.a-btn:hover,.att-btn.a-btn.active{background:var(--red);color:#fff;border-color:var(--red);transform:scale(1.1);}
+.att-status-dot{
+  display:inline-block;width:20px;height:20px;border-radius:50%;
+  font-size:11px;font-weight:900;line-height:20px;text-align:center;
+}
+.att-status-dot.p{background:var(--green);color:#fff;}
+.att-status-dot.a{background:var(--red);color:#fff;}
+.att-status-dot.holiday{background:var(--border);color:var(--text3);font-size:9px;}
+
+/* Fila de totales */
+.att-table tr.att-total-row td{
+  background:var(--indigo-soft)!important;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:12px;color:var(--indigo);
+  border-top:2px solid var(--indigo-mid);
+}
+
+/* Resumen mensual */
+.att-summary-section{margin-top:.5rem;}
+.att-summary-title{
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;color:var(--text);
+  margin-bottom:1rem;display:flex;align-items:center;gap:8px;
+}
+.att-summary-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;
+}
+.att-summary-card{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.att-summary-card:hover{border-color:var(--indigo-mid);box-shadow:var(--shadow-sm);}
+.att-summary-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.att-summary-name{font-size:13px;font-weight:700;color:var(--text);}
+.att-summary-stat{font-size:12px;color:var(--text3);margin-top:2px;}
+.att-summary-pct{font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;margin-left:auto;flex-shrink:0;}
+
+.att-no-students{text-align:center;padding:3rem;color:var(--text3);font-size:14px;}
+
+/* Semanas sin clase */
+.att-holiday-note{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fef9c3;border:1.5px solid #fde047;
+  border-radius:999px;padding:4px 12px;
+  font-size:12px;font-weight:700;color:#854d0e;
+  margin-bottom:12px;
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- ===================== AUTH ===================== -->
+  <div id="screen-auth" class="screen active">
+    <span class="auth-deco d1">📚</span>
+    <span class="auth-deco d2">✏️</span>
+    <span class="auth-deco d3">🎓</span>
+    <span class="auth-deco d4">📝</span>
+    <div class="auth-panel">
+      <div class="auth-brand">
+        <div class="brand-icon">🎓</div>
+        <span class="brand-name">ClassRoom Pro</span>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="view-login" class="auth-view active">
+        <h1 class="auth-title">Bienvenido de vuelta</h1>
+        <p class="auth-sub">Ingresa a tu cuenta para continuar</p>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="login-email" placeholder="maestro@escuela.edu" />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="login-pass" placeholder="••••••••" />
+        </div>
+        <div id="login-error" class="msg-error hidden"></div>
+        <button class="btn-primary" onclick="App.login()">Iniciar sesión</button>
+        <p class="auth-switch">¿No tienes cuenta? <a href="#" onclick="App.showRegister();return false;">Regístrate gratis</a></p>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="view-register" class="auth-view">
+        <h1 class="auth-title">Crear cuenta</h1>
+        <p class="auth-sub">Empieza a gestionar tus clases hoy</p>
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input type="text" id="reg-name" placeholder="Ej: Prof. Ana Martínez" />
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="reg-email" placeholder="maestro@escuela.edu" />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <div id="reg-error" class="msg-error hidden"></div>
+        <div id="reg-success" class="msg-success hidden"></div>
+        <button class="btn-primary" onclick="App.register()">Crear cuenta</button>
+        <p class="auth-switch">¿Ya tienes cuenta? <a href="#" onclick="App.showLogin();return false;">Inicia sesión</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <div id="screen-dashboard" class="screen">
+    <div class="mobile-topbar">
+      <div class="brand-icon">🎓</div>
+      <span class="brand-name">ClassRoom Pro</span>
+      <div class="user-avatar" id="mob-dash-avatar">M</div>
+    </div>
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-icon">🎓</div>
+          <span class="brand-name">ClassRoom Pro</span>
+        </div>
+        <div class="user-card" onclick="App.openSettings()" style="cursor:pointer" title="Ajustes de perfil">
+          <div class="user-avatar" id="dash-avatar">M</div>
+          <div class="user-info">
+            <div class="user-name" id="dash-name">Maestro</div>
+            <div class="user-email" id="dash-email">—</div>
+          </div>
+          <span style="margin-left:auto;font-size:14px;opacity:.5">⚙️</span>
+        </div>
+        <button class="btn-create-session" onclick="App.openCreateSession()">
+          <span class="btn-icon">+</span> Nueva sesión
+        </button>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="btn-settings" onclick="App.openSettings()">⚙️ Ajustes de perfil</button>
+        <button class="btn-logout" onclick="App.logout()">⎋ Cerrar sesión</button>
+      </div>
+    </aside>
+    <main class="dash-main">
+      <div class="dash-header">
+        <h2>Mis sesiones</h2>
+        <span class="session-count" id="session-count">0 sesiones</span>
+      </div>
+      <div id="sessions-grid" class="sessions-grid"></div>
+    </main>
+  </div>
+
+  <!-- ===================== SESSION VIEW ===================== -->
+  <div id="screen-session" class="screen">
+    <div class="mobile-topbar">
+      <button class="btn-back" onclick="App.goToDashboard()" style="width:auto;padding:6px 10px;font-size:12px;">← Volver</button>
+      <span class="mobile-session-name" id="mob-session-title">—</span>
+      <button class="mobile-pdf-btn" onclick="App.exportPDF()">📄 PDF</button>
+    </div>
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-icon">🎓</div>
+          <span class="brand-name">ClassRoom Pro</span>
+        </div>
+        <button class="btn-back" onclick="App.goToDashboard()">← Volver al inicio</button>
+        <div class="session-info-panel">
+          <div class="session-label">Sesión activa</div>
+          <div class="session-title-panel" id="session-title-panel">—</div>
+        </div>
+        <nav class="session-nav">
+          <button class="nav-btn active" onclick="App.showTab('students',this)">👥 Estudiantes</button>
+          <button class="nav-btn" onclick="App.showTab('activities',this)">📝 Actividades</button>
+          <button class="nav-btn" onclick="App.showTab('grades',this)">📊 Calificaciones</button>
+          <button class="nav-btn" onclick="App.showTab('attendance',this)">📋 Asistencia</button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="btn-pdf" onclick="App.exportPDF()">📄 Exportar PDF</button>
+        <button class="btn-settings" onclick="App.openSettings()">⚙️ Ajustes de perfil</button>
+        <button class="btn-logout" onclick="App.logout()">⎋ Cerrar sesión</button>
+      </div>
+    </aside>
+    <main class="session-main">
+      <div id="tab-students" class="tab-panel active">
+        <div class="panel-header">
+          <h2>👥 Estudiantes</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="App.toggleImport('import-students')">📋 Importar lista</button>
+            <button class="btn-primary small" onclick="App.openAddStudent()">+ Agregar</button>
+          </div>
+        </div>
+        <div id="import-students" class="import-panel hidden">
+          <div class="import-panel-header">
+            <span class="import-panel-title">📋 Importar lista de estudiantes</span>
+            <button class="import-close" onclick="App.toggleImport('import-students')">✕</button>
+          </div>
+          <p class="import-hint">Pega un nombre por línea. Los estudiantes duplicados serán ignorados automáticamente.</p>
+          <textarea id="import-students-text" class="import-textarea" placeholder="Ej:&#10;Juan Pérez&#10;María García&#10;Carlos López"></textarea>
+          <div class="import-footer">
+            <span id="import-students-count" class="import-count"></span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-secondary" onclick="App.clearImport('import-students-text','import-students-count')">Limpiar</button>
+              <button class="btn-primary" style="width:auto;padding:9px 20px;" onclick="App.importStudents()">✓ Importar</button>
+            </div>
+          </div>
+        </div>
+        <div id="students-list" class="card-list"></div>
+      </div>
+      <div id="tab-activities" class="tab-panel">
+        <div class="panel-header">
+          <h2>📝 Actividades</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="App.toggleImport('import-activities')">📋 Importar lista</button>
+            <button class="btn-primary small" onclick="App.openAddActivity()">+ Agregar</button>
+          </div>
+        </div>
+        <div id="import-activities" class="import-panel hidden">
+          <div class="import-panel-header">
+            <span class="import-panel-title">📋 Importar lista de actividades</span>
+            <button class="import-close" onclick="App.toggleImport('import-activities')">✕</button>
+          </div>
+          <p class="import-hint">Pega una actividad por línea. Puedes incluir tipo y período separados por coma.<br>
+          <strong>Formato:</strong> <code>Nombre, Tipo, Período</code> — Ej: <code>Examen parcial, Examen, 2</code><br>
+          Si omites tipo o período se usarán los valores por defecto (Tarea, Período 1).</p>
+          <div class="import-defaults-row">
+            <div class="form-group" style="flex:1;margin:0">
+              <label>Tipo por defecto</label>
+              <select id="import-act-type">
+                <option value="Tarea">Tarea</option>
+                <option value="Examen">Examen</option>
+                <option value="Exposición">Exposición</option>
+                <option value="Proyecto">Proyecto</option>
+                <option value="Participación">Participación</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:1;margin:0">
+              <label>Período por defecto</label>
+              <select id="import-act-period">
+                <option value="1">Período 1</option>
+                <option value="2">Período 2</option>
+                <option value="3">Período 3</option>
+                <option value="4">Período 4</option>
+              </select>
+            </div>
+          </div>
+          <textarea id="import-activities-text" class="import-textarea" placeholder="Ej:&#10;Tarea de lectura&#10;Examen parcial, Examen, 2&#10;Exposición oral, Exposición, 3"></textarea>
+          <div class="import-footer">
+            <span id="import-activities-count" class="import-count"></span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-secondary" onclick="App.clearImport('import-activities-text','import-activities-count')">Limpiar</button>
+              <button class="btn-primary" style="width:auto;padding:9px 20px;" onclick="App.importActivities()">✓ Importar</button>
+            </div>
+          </div>
+        </div>
+        <div id="activities-list" class="card-list"></div>
+      </div>
+      <div id="tab-grades" class="tab-panel">
+        <div class="panel-header"><h2>📊 Calificaciones</h2></div>
+        <div class="grades-search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="grades-search" class="grades-search-input"
+            placeholder="Buscar estudiante..."
+            oninput="App.filterGrades(this.value)" />
+          <button class="search-clear hidden" id="search-clear-btn" onclick="App.clearSearch()">&#10005;</button>
+        </div>
+        <div id="grades-content"></div>
+      </div>
+
+      <!-- ===== TAB ASISTENCIA ===== -->
+      <div id="tab-attendance" class="tab-panel">
+        <div class="panel-header">
+          <h2>📋 Asistencia</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn-secondary" onclick="App.attendancePrevWeek()">‹ Semana ant.</button>
+            <span id="att-week-label" style="font-size:13px;font-weight:800;color:var(--text2);white-space:nowrap;"></span>
+            <button class="btn-secondary" onclick="App.attendanceNextWeek()">Semana sig. ›</button>
+            <button class="btn-primary small" onclick="App.exportAttendancePDF()">📄 PDF</button>
+          </div>
+        </div>
+
+        <!-- Selector de mes / periodo escolar -->
+        <div class="att-period-bar">
+          <div class="att-period-info" id="att-period-info"></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:12px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;">Ir a mes:</label>
+            <select id="att-month-jump" onchange="App.jumpToMonth(this.value)" style="font-size:13px;padding:6px 10px;border-radius:8px;border:2px solid var(--border);background:var(--surface2);color:var(--text);font-family:'Nunito Sans',sans-serif;outline:none;"></select>
+          </div>
+        </div>
+
+        <!-- Tabla de asistencia semanal -->
+        <div id="att-table-wrap" class="att-table-wrap"></div>
+
+        <!-- Resumen mensual -->
+        <div id="att-summary" class="att-summary-section"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================== MODALS ===================== -->
+  <div id="modal-create-session" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✨ Nueva sesión</h3>
+        <button class="modal-close" onclick="App.closeModal('modal-create-session')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Nombre de la sesión</label>
+        <input type="text" id="new-session-name" placeholder="Ej: Matemáticas 3°A — 2025" />
+      </div>
+      <div class="form-group">
+        <label>Descripción (opcional)</label>
+        <input type="text" id="new-session-desc" placeholder="Ej: Grupo vespertino" />
+      </div>
+      <div id="create-session-error" class="msg-error hidden"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="App.closeModal('modal-create-session')">Cancelar</button>
+        <button class="btn-primary" style="width:auto;padding:11px 24px;" onclick="App.createSession()">Crear sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-delete-session" class="modal-overlay hidden">
+    <div class="modal modal-danger">
+      <div class="modal-header">
+        <h3>⚠️ Eliminar sesión</h3>
+        <button class="modal-close" onclick="App.closeModal('modal-delete-session')">✕</button>
+      </div>
+      <p class="modal-text">Esta acción <strong>no se puede deshacer</strong>. Se eliminarán todos los datos de esta sesión.</p>
+      <div class="form-group">
+        <label>Confirma tu contraseña</label>
+        <input type="password" id="delete-confirm-pass" placeholder="••••••••" />
+      </div>
+      <div id="delete-error" class="msg-error hidden"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="App.closeModal('modal-delete-session')">Cancelar</button>
+        <button class="btn-danger" onclick="App.confirmDeleteSession()">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-add-student" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>👤 Agregar estudiante</h3>
+        <button class="modal-close" onclick="App.closeModal('modal-add-student')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="new-student-name" placeholder="Ej: Carlos Pérez" />
+      </div>
+      <div id="add-student-error" class="msg-error hidden"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="App.closeModal('modal-add-student')">Cancelar</button>
+        <button class="btn-primary" style="width:auto;padding:11px 24px;" onclick="App.addStudent()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-add-activity" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📝 Agregar actividad</h3>
+        <button class="modal-close" onclick="App.closeModal('modal-add-activity')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Nombre de la actividad</label>
+        <input type="text" id="new-activity-name" placeholder="Ej: Examen parcial 1" />
+      </div>
+      <div class="form-group">
+        <label>Tipo</label>
+        <select id="new-activity-type">
+          <option value="Tarea">Tarea</option>
+          <option value="Examen">Examen</option>
+          <option value="Exposición">Exposición</option>
+          <option value="Proyecto">Proyecto</option>
+          <option value="Participación">Participación</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Período</label>
+        <select id="new-activity-period">
+          <option value="1">Período 1</option>
+          <option value="2">Período 2</option>
+          <option value="3">Período 3</option>
+          <option value="4">Período 4</option>
+        </select>
+      </div>
+      <div id="add-activity-error" class="msg-error hidden"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="App.closeModal('modal-add-activity')">Cancelar</button>
+        <button class="btn-primary" style="width:auto;padding:11px 24px;" onclick="App.addActivity()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL AJUSTES ===================== -->
+  <div id="modal-settings" class="modal-overlay hidden">
+    <div class="modal modal-settings-wide">
+      <div class="modal-header">
+        <h3>⚙️ Ajustes de perfil</h3>
+        <button class="modal-close" onclick="App.closeModal('modal-settings')">✕</button>
+      </div>
+
+      <!-- Tabs ajustes -->
+      <div class="settings-tabs">
+        <button class="stab-btn active" onclick="App.showSettingsTab('stab-profile',this)">👤 Datos personales</button>
+        <button class="stab-btn" onclick="App.showSettingsTab('stab-password',this)">🔒 Contraseña</button>
+        <button class="stab-btn" onclick="App.showSettingsTab('stab-login',this)">✉️ Correo</button>
+      </div>
+
+      <!-- TAB: Datos personales -->
+      <div id="stab-profile" class="stab-panel active">
+        <div class="settings-section-title">Información del maestro</div>
+        <div class="settings-avatar-row">
+          <div class="settings-avatar" id="settings-avatar">M</div>
+          <div>
+            <div class="settings-avatar-name" id="settings-avatar-name">—</div>
+            <div class="settings-avatar-email" id="settings-avatar-email">—</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input type="text" id="settings-name" placeholder="Ej: Prof. Ana Martínez" />
+        </div>
+        <div id="settings-profile-error" class="msg-error hidden"></div>
+        <div id="settings-profile-success" class="msg-success hidden"></div>
+        <div class="modal-footer" style="margin-top:1rem">
+          <button class="btn-secondary" onclick="App.closeModal('modal-settings')">Cancelar</button>
+          <button class="btn-primary" style="width:auto;padding:11px 24px;" onclick="App.saveProfileName()">Guardar cambios</button>
+        </div>
+      </div>
+
+      <!-- TAB: Contraseña -->
+      <div id="stab-password" class="stab-panel">
+        <div class="settings-section-title">Cambiar contraseña</div>
+        <div class="form-group">
+          <label>Contraseña actual</label>
+          <div class="pass-wrap">
+            <input type="password" id="settings-pass-current" placeholder="••••••••" />
+            <button class="pass-toggle" onclick="App.togglePassVis('settings-pass-current',this)">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nueva contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="settings-pass-new" placeholder="Mínimo 6 caracteres" />
+            <button class="pass-toggle" onclick="App.togglePassVis('settings-pass-new',this)">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirmar nueva contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="settings-pass-confirm" placeholder="Repite la nueva contraseña" />
+            <button class="pass-toggle" onclick="App.togglePassVis('settings-pass-confirm',this)">👁</button>
+          </div>
+        </div>
+        <div class="pass-strength-wrap hidden" id="pass-strength-wrap">
+          <div class="pass-strength-bar"><div id="pass-strength-fill"></div></div>
+          <span id="pass-strength-label"></span>
+        </div>
+        <div id="settings-pass-error" class="msg-error hidden"></div>
+        <div id="settings-pass-success" class="msg-success hidden"></div>
+        <div class="modal-footer" style="margin-top:1rem">
+          <button class="btn-secondary" onclick="App.closeModal('modal-settings')">Cancelar</button>
+          <button class="btn-primary" style="width:auto;padding:11px 24px;" onclick="App.saveNewPassword()">Cambiar contraseña</button>
+        </div>
+      </div>
+
+      <!-- TAB: Correo -->
+      <div id="stab-login" class="stab-panel">
+        <div class="settings-section-title">Cambiar correo electrónico</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.6">
+          Este correo se usa para iniciar sesión. Al cambiarlo deberás usarlo la próxima vez que ingreses.
+        </p>
+        <div class="form-group">
+          <label>Correo actual</label>
+          <input type="email" id="settings-email-current" disabled style="opacity:.6;cursor:not-allowed" />
+        </div>
+        <div class="form-group">
+          <label>Nuevo correo electrónico</label>
+          <input type="email" id="settings-email-new" placeholder="nuevo@correo.com" />
+        </div>
+        <div class="form-group">
+          <label>Confirma tu contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="settings-email-pass" placeholder="••••••••" />
+            <button class="pass-toggle" onclick="App.togglePassVis('settings-email-pass',this)">👁</button>
+          </div>
+        </div>
+        <div id="settings-email-error" class="msg-error hidden"></div>
+        <div id="settings-email-success" class="msg-success hidden"></div>
+        <div class="modal-footer" style="margin-top:1rem">
+          <button class="btn-secondary" onclick="App.closeModal('modal-settings')">Cancelar</button>
+          <button class="btn-primary" style="width:auto;padding:11px 24px;" onclick="App.saveNewEmail()">Guardar correo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+const App = (() => {
+  const KEY_USERS = 'crp_users', KEY_SESSIONS = 'crp_sessions', KEY_CURRENT = 'crp_current';
+  let currentUser = null, currentSession = null, sessionToDelete = null;
+
+  function lsGet(key, fb = null) {
+    try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch { return fb; }
+  }
+  function lsSet(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+  function showError(id, msg) { const e = document.getElementById(id); e.textContent = msg; e.classList.remove('hidden'); }
+  function hideMsg(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function toast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.className = `toast ${type}`;
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 2500);
+  }
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function showRegister() {
+    document.getElementById('view-login').classList.remove('active');
+    document.getElementById('view-register').classList.add('active');
+    hideMsg('reg-error'); hideMsg('reg-success');
+  }
+  function showLogin() {
+    document.getElementById('view-register').classList.remove('active');
+    document.getElementById('view-login').classList.add('active');
+    hideMsg('login-error');
+  }
+
+  function register() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim().toLowerCase();
+    const pass = document.getElementById('reg-pass').value;
+    hideMsg('reg-error'); hideMsg('reg-success');
+    if (!name) return showError('reg-error', 'El nombre no puede estar vacío.');
+    if (!email || !email.includes('@')) return showError('reg-error', 'Ingresa un correo válido.');
+    if (pass.length < 6) return showError('reg-error', 'La contraseña debe tener al menos 6 caracteres.');
+    const users = lsGet(KEY_USERS, []);
+    if (users.find(u => u.email === email)) return showError('reg-error', 'Este correo ya está registrado.');
+    users.push({ name, email, pass });
+    lsSet(KEY_USERS, users);
+    document.getElementById('reg-name').value = '';
+    document.getElementById('reg-email').value = '';
+    document.getElementById('reg-pass').value = '';
+    const ok = document.getElementById('reg-success');
+    ok.textContent = '¡Cuenta creada! Ahora inicia sesión.';
+    ok.classList.remove('hidden');
+    setTimeout(() => { showLogin(); hideMsg('reg-success'); }, 1600);
+  }
+
+  function login() {
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const pass = document.getElementById('login-pass').value;
+    hideMsg('login-error');
+    if (!email || !pass) return showError('login-error', 'Completa todos los campos.');
+    const users = lsGet(KEY_USERS, []);
+    const user = users.find(u => u.email === email && u.pass === pass);
+    if (!user) return showError('login-error', 'Correo o contraseña incorrectos.');
+    lsSet(KEY_CURRENT, email);
+    currentUser = user;
+    initDashboard();
+  }
+
+  function logout() {
+    lsSet(KEY_CURRENT, null);
+    currentUser = null; currentSession = null;
+    document.getElementById('login-email').value = '';
+    document.getElementById('login-pass').value = '';
+    showScreen('screen-auth'); showLogin();
+  }
+
+  function initDashboard() {
+    document.getElementById('dash-name').textContent = currentUser.name;
+    document.getElementById('dash-email').textContent = currentUser.email;
+    const av = currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('dash-avatar').textContent = av;
+    const mob = document.getElementById('mob-dash-avatar');
+    if (mob) mob.textContent = av;
+    renderSessions();
+    showScreen('screen-dashboard');
+  }
+
+  function getUserSessions() {
+    return lsGet(KEY_SESSIONS, []).filter(s => s.owner === currentUser.email);
+  }
+
+  function renderSessions() {
+    const sessions = getUserSessions();
+    const grid = document.getElementById('sessions-grid');
+    const countEl = document.getElementById('session-count');
+    countEl.textContent = `${sessions.length} sesión${sessions.length !== 1 ? 'es' : ''}`;
+    if (!sessions.length) {
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No tienes sesiones aún.<br>Crea tu primera sesión desde el panel izquierdo.</p></div>`;
+      return;
+    }
+    grid.innerHTML = sessions.map(s => `
+      <div class="session-card">
+        <div class="session-card-name">${esc(s.name)}</div>
+        <div class="session-card-desc">${esc(s.desc || 'Sin descripción')}</div>
+        <div class="session-card-meta">
+          <span class="meta-badge">👥 ${(s.students||[]).length} estudiantes</span>
+          <span class="meta-badge">📝 ${(s.activities||[]).length} actividades</span>
+        </div>
+        <div class="session-card-actions">
+          <button class="btn-enter" onclick="App.enterSession('${s.id}')">Entrar →</button>
+          <button class="btn-delete-card" onclick="App.openDeleteSession('${s.id}')">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function openCreateSession() {
+    document.getElementById('new-session-name').value = '';
+    document.getElementById('new-session-desc').value = '';
+    hideMsg('create-session-error');
+    openModal('modal-create-session');
+  }
+
+  function createSession() {
+    const name = document.getElementById('new-session-name').value.trim();
+    const desc = document.getElementById('new-session-desc').value.trim();
+    hideMsg('create-session-error');
+    if (!name) return showError('create-session-error', 'El nombre no puede estar vacío.');
+    const s = { id: `s_${Date.now()}`, owner: currentUser.email, name, desc, students: [], activities: [], grades: {} };
+    const all = lsGet(KEY_SESSIONS, []);
+    all.push(s); lsSet(KEY_SESSIONS, all);
+    closeModal('modal-create-session');
+    renderSessions();
+    toast(`Sesión "${name}" creada.`);
+  }
+
+  function openDeleteSession(id) {
+    sessionToDelete = id;
+    document.getElementById('delete-confirm-pass').value = '';
+    hideMsg('delete-error');
+    openModal('modal-delete-session');
+  }
+
+  function confirmDeleteSession() {
+    const pass = document.getElementById('delete-confirm-pass').value;
+    hideMsg('delete-error');
+    if (!pass) return showError('delete-error', 'Ingresa tu contraseña para confirmar.');
+    if (pass !== currentUser.pass) return showError('delete-error', 'Contraseña incorrecta.');
+    const all = lsGet(KEY_SESSIONS, []);
+    lsSet(KEY_SESSIONS, all.filter(s => s.id !== sessionToDelete));
+    closeModal('modal-delete-session');
+    sessionToDelete = null;
+    renderSessions();
+    toast('Sesión eliminada.', 'error');
+  }
+
+  function enterSession(id) {
+    const all = lsGet(KEY_SESSIONS, []);
+    currentSession = all.find(s => s.id === id) || null;
+    if (!currentSession) return toast('Sesión no encontrada.', 'error');
+    document.getElementById('session-title-panel').textContent = currentSession.name;
+    const mob = document.getElementById('mob-session-title');
+    if (mob) mob.textContent = currentSession.name;
+    document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+    document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === 0));
+    renderStudents(); renderActivities(); renderGrades();
+    // Limpiar búsqueda al entrar a sesión
+    const si = document.getElementById('grades-search'); if (si) si.value = '';
+    const sc = document.getElementById('search-clear-btn'); if (sc) sc.classList.add('hidden');
+    attWeekStart = null; // reset semana al entrar a sesión
+    showScreen('screen-session');
+  }
+
+  function goToDashboard() { currentSession = null; initDashboard(); }
+
+  function saveSession() {
+    const all = lsGet(KEY_SESSIONS, []);
+    const idx = all.findIndex(s => s.id === currentSession.id);
+    if (idx !== -1) all[idx] = currentSession;
+    lsSet(KEY_SESSIONS, all);
+  }
+
+  function showTab(name, btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    // Hide import panels on tab switch
+    ['import-students','import-activities'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.classList.add('hidden');
+    });
+    btn.classList.add('active');
+    document.getElementById(`tab-${name}`).classList.add('active');
+    if (name === 'attendance') initAttendance();
+  }
+
+  function openAddStudent() {
+    document.getElementById('new-student-name').value = '';
+    hideMsg('add-student-error');
+    openModal('modal-add-student');
+  }
+
+  function addStudent() {
+    const name = document.getElementById('new-student-name').value.trim();
+    hideMsg('add-student-error');
+    if (!name) return showError('add-student-error', 'El nombre no puede estar vacío.');
+    currentSession.students.push({ id: `st_${Date.now()}`, name });
+    saveSession();
+    closeModal('modal-add-student');
+    renderStudents(); renderGrades();
+    toast(`"${name}" agregado.`);
+  }
+
+  function deleteStudent(id) {
+    currentSession.students = currentSession.students.filter(s => s.id !== id);
+    for (const a in currentSession.grades) delete currentSession.grades[a][id];
+    saveSession(); renderStudents(); renderGrades();
+    toast('Estudiante eliminado.', 'error');
+  }
+
+  function renderStudents() {
+    const list = document.getElementById('students-list');
+    if (!currentSession.students.length) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>No hay estudiantes aún.<br>Haz clic en "+ Agregar" para empezar.</p></div>';
+      return;
+    }
+    list.innerHTML = currentSession.students.map((s, i) => `
+      <div class="item-card">
+        <div class="item-left">
+          <div class="item-num">${i + 1}</div>
+          <div><div class="item-name">${esc(s.name)}</div></div>
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon-sm" onclick="App.deleteStudent('${s.id}')">✕</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function openAddActivity() {
+    document.getElementById('new-activity-name').value = '';
+    hideMsg('add-activity-error');
+    openModal('modal-add-activity');
+  }
+
+  function addActivity() {
+    const name = document.getElementById('new-activity-name').value.trim();
+    const type = document.getElementById('new-activity-type').value;
+    const period = document.getElementById('new-activity-period').value;
+    hideMsg('add-activity-error');
+    if (!name) return showError('add-activity-error', 'El nombre no puede estar vacío.');
+    const act = { id: `act_${Date.now()}`, name, type, period };
+    currentSession.activities.push(act);
+    if (!currentSession.grades[act.id]) currentSession.grades[act.id] = {};
+    saveSession();
+    closeModal('modal-add-activity');
+    renderActivities(); renderGrades();
+    toast(`Actividad "${name}" creada.`);
+  }
+
+  function deleteActivity(id) {
+    currentSession.activities = currentSession.activities.filter(a => a.id !== id);
+    delete currentSession.grades[id];
+    saveSession(); renderActivities(); renderGrades();
+    toast('Actividad eliminada.', 'error');
+  }
+
+  function renderActivities() {
+    const list = document.getElementById('activities-list');
+    if (!currentSession.activities.length) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p>No hay actividades aún.<br>Haz clic en "+ Agregar" para empezar.</p></div>';
+      return;
+    }
+    list.innerHTML = currentSession.activities.map(a => `
+      <div class="item-card">
+        <div class="item-left">
+          <div class="item-num">📋</div>
+          <div>
+            <div class="item-name">${esc(a.name)}</div>
+            <div class="item-meta">
+              <span class="type-badge type-${a.type.replace(/[íó]/g,c=>c==='í'?'i':'o')}">${a.type}</span>
+              <span class="period-badge">Período ${a.period}</span>
+            </div>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon-sm" onclick="App.deleteActivity('${a.id}')">✕</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderGrades() {
+    const container = document.getElementById('grades-content');
+    const { students, activities, grades } = currentSession;
+    if (!students.length || !activities.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><p>Agrega estudiantes y actividades<br>para registrar calificaciones.</p></div>`;
+      return;
+    }
+    const periods = {};
+    activities.forEach(a => { if (!periods[a.period]) periods[a.period] = []; periods[a.period].push(a); });
+    let html = '';
+    Object.keys(periods).sort().forEach(period => {
+      const acts = periods[period];
+      html += `<div class="period-block">
+        <div class="period-title">📅 Período ${period}</div>
+        <div class="grades-table-wrap">
+          <table class="grades-table">
+            <thead><tr>
+              <th>Estudiante</th>
+              ${acts.map(a => `<th>${esc(a.name)}<br><small style="opacity:.7;font-weight:400">${a.type}</small></th>`).join('')}
+              <th>Promedio</th>
+            </tr></thead>
+            <tbody>`;
+      students.forEach(st => {
+        const avg = calcAvg(st.id, acts, grades);
+        html += `<tr data-student="${st.id}" data-period="${period}">
+          <td style="font-weight:700">${esc(st.name)}</td>
+          ${acts.map(act => {
+            const val = grades[act.id]?.[st.id] ?? '';
+            return `<td><input class="grade-input" type="number" min="0" max="100" value="${val}"
+              onblur="App.saveGrade('${act.id}','${st.id}',this.value)"
+              oninput="App.updateRowAvg(this,'${st.id}','${period}')"
+              placeholder="—" /></td>`;
+          }).join('')}
+          <td id="avg-${st.id}-${period}">${fmtAvg(avg)}</td>
+        </tr>`;
+      });
+      html += `</tbody></table></div></div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function calcAvg(studentId, acts, grades) {
+    const ns = acts.map(a => parseFloat(grades[a.id]?.[studentId])).filter(n => !isNaN(n));
+    return ns.length ? ns.reduce((s, n) => s + n, 0) / ns.length : null;
+  }
+
+  function fmtAvg(avg) {
+    if (avg === null) return '<span style="color:var(--text3)">—</span>';
+    return `<span class="avg-cell ${avg >= 70 ? 'avg-pass' : 'avg-fail'}">${avg.toFixed(1)}</span>`;
+  }
+
+  function saveGrade(actId, studentId, raw) {
+    const val = parseFloat(raw);
+    if (raw === '') { delete currentSession.grades[actId]?.[studentId]; }
+    else if (!isNaN(val) && val >= 0 && val <= 100) {
+      if (!currentSession.grades[actId]) currentSession.grades[actId] = {};
+      currentSession.grades[actId][studentId] = val;
+    } else { toast('La nota debe estar entre 0 y 100.', 'error'); return; }
+    saveSession();
+    refreshAvgCell(studentId);
+  }
+
+  function refreshAvgCell(studentId) {
+    const { activities, grades } = currentSession;
+    const periods = {};
+    activities.forEach(a => { if (!periods[a.period]) periods[a.period] = []; periods[a.period].push(a); });
+    Object.keys(periods).forEach(period => {
+      const cell = document.getElementById(`avg-${studentId}-${period}`);
+      if (cell) cell.innerHTML = fmtAvg(calcAvg(studentId, periods[period], grades));
+    });
+  }
+
+  function updateRowAvg(input, studentId, period) {
+    const row = input.closest('tr');
+    if (!row) return;
+    const vals = Array.from(row.querySelectorAll('.grade-input'))
+      .map(i => parseFloat(i.value)).filter(n => !isNaN(n) && n >= 0 && n <= 100);
+    const cell = document.getElementById(`avg-${studentId}-${period}`);
+    if (!cell) return;
+    if (!vals.length) { cell.innerHTML = '<span style="color:var(--text3)">—</span>'; return; }
+    const avg = vals.reduce((s, n) => s + n, 0) / vals.length;
+    cell.innerHTML = fmtAvg(avg);
+  }
+
+  function exportPDF() {
+    if (!currentSession) return;
+    const { jsPDF } = window.jspdf;
+    // Orientacion landscape para acomodar todas las columnas
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+    const pageW = doc.internal.pageSize.width;
+    const { name, students, activities, grades } = currentSession;
+
+    // ---- Encabezado ----
+    doc.setFillColor(27, 37, 128);
+    doc.rect(0, 0, pageW, 52, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.setTextColor(255, 255, 255);
+    doc.text('ClassRoom Pro — Reporte de Calificaciones', 40, 22);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(255, 200, 140);
+    doc.text(`Materia: ${name}`, 40, 38);
+    doc.text(`Docente: ${currentUser.name}   |   Fecha: ${new Date().toLocaleDateString('es-DO')}`, pageW - 40, 38, { align: 'right' });
+    doc.setTextColor(0, 0, 0);
+
+    let y = 70;
+
+    if (!students.length || !activities.length) {
+      doc.text('No hay datos para exportar.', 40, y);
+    } else {
+      // ---- Agrupar actividades por periodo ----
+      const periods = {};
+      activities.forEach(a => {
+        if (!periods[a.period]) periods[a.period] = [];
+        periods[a.period].push(a);
+      });
+      const sortedPeriods = Object.keys(periods).sort();
+
+      // ---- TABLA UNICA: todos los periodos en columnas agrupadas ----
+      // Encabezado fila 1: #, Estudiante, Periodo 1 (span), Periodo 2 (span)..., Prom. Gral
+      // Encabezado fila 2: actividades individuales dentro de cada periodo + Prom. por periodo
+
+      // Construir cabeceras en dos niveles para autoTable
+      const head1 = []; // fila 1
+      const head2 = []; // fila 2
+
+      head1.push({ content: '#',          rowSpan: 2, styles: { valign: 'middle', halign: 'center' } });
+      head1.push({ content: 'Estudiante', rowSpan: 2, styles: { valign: 'middle' } });
+
+      sortedPeriods.forEach(p => {
+        const acts = periods[p];
+        // cada periodo ocupa: acts.length columnas de notas + 1 columna de promedio por periodo
+        head1.push({
+          content: `PERIODO ${p}`,
+          colSpan: acts.length + 1,
+          styles: { halign: 'center', fillColor: [59, 79, 216], textColor: [255,255,255] }
+        });
+        acts.forEach(a => {
+          head2.push({
+            content: `${a.name}\n(${a.type})`,
+            styles: { halign: 'center', fontSize: 7, fillColor: [80, 100, 220], textColor: [255,255,255] }
+          });
+        });
+        head2.push({
+          content: `Prom.\nP${p}`,
+          styles: { halign: 'center', fillColor: [27, 37, 128], textColor: [255, 180, 80], fontStyle: 'bold', fontSize: 8 }
+        });
+      });
+
+      head1.push({ content: 'PROMEDIO\nGENERAL', rowSpan: 2, styles: { halign: 'center', valign: 'middle', fillColor: [255, 107, 53], textColor: [255,255,255], fontStyle: 'bold' } });
+
+      // ---- Filas de datos ----
+      const body = students.map((st, idx) => {
+        const row = [idx + 1, st.name];
+        sortedPeriods.forEach(p => {
+          const acts = periods[p];
+          const periodNotas = [];
+          acts.forEach(a => {
+            const v = grades[a.id]?.[st.id];
+            const nota = v !== undefined ? parseFloat(v) : null;
+            periodNotas.push(nota);
+            row.push(nota !== null ? nota.toFixed(1) : '—');
+          });
+          // Promedio del periodo
+          const valid = periodNotas.filter(n => n !== null);
+          const pAvg = valid.length ? valid.reduce((s,n)=>s+n,0)/valid.length : null;
+          row.push(pAvg !== null ? pAvg.toFixed(1) : '—');
+        });
+        // Promedio general (todas las actividades)
+        const allNotas = activities.map(a => parseFloat(grades[a.id]?.[st.id])).filter(n => !isNaN(n));
+        const gAvg = allNotas.length ? allNotas.reduce((s,n)=>s+n,0)/allNotas.length : null;
+        row.push(gAvg !== null ? gAvg.toFixed(1) : '—');
+        return row;
+      });
+
+      // Indices de columnas promedio por periodo y promedio general (para colorear)
+      const promColIndexes = [];
+      let colIdx = 2;
+      sortedPeriods.forEach(p => {
+        colIdx += periods[p].length;
+        promColIndexes.push(colIdx); // columna promedio del periodo
+        colIdx++;
+      });
+      const generalColIndex = colIdx; // ultima columna
+
+      doc.autoTable({
+        startY: y,
+        head: [head1, head2],
+        body: body,
+        theme: 'grid',
+        styles: {
+          fontSize: 8,
+          cellPadding: 4,
+          halign: 'center',
+          valign: 'middle',
+          lineColor: [200, 205, 240],
+          lineWidth: 0.3,
+        },
+        headStyles: {
+          fillColor: [27, 37, 128],
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          fontSize: 8,
+        },
+        columnStyles: {
+          0: { cellWidth: 20, halign: 'center' },
+          1: { cellWidth: 110, halign: 'left', fontStyle: 'bold' },
+        },
+        alternateRowStyles: { fillColor: [245, 246, 255] },
+        margin: { left: 20, right: 20 },
+        didParseCell: (data) => {
+          if (data.section !== 'body') return;
+          const col = data.column.index;
+          const val = parseFloat(data.cell.raw);
+
+          // Columnas de promedio por periodo
+          if (promColIndexes.includes(col)) {
+            data.cell.styles.fontStyle = 'bold';
+            if (!isNaN(val)) {
+              data.cell.styles.textColor = val >= 70 ? [22, 163, 74] : [220, 38, 38];
+              data.cell.styles.fillColor = val >= 70 ? [220, 252, 231] : [254, 226, 226];
+            }
+          }
+          // Columna promedio general
+          if (col === generalColIndex) {
+            data.cell.styles.fontStyle = 'bold';
+            data.cell.styles.fontSize = 9;
+            if (!isNaN(val)) {
+              data.cell.styles.textColor = val >= 70 ? [22, 163, 74] : [220, 38, 38];
+              data.cell.styles.fillColor = val >= 70 ? [187, 247, 208] : [252, 202, 202];
+            }
+          }
+          // Notas individuales bajas
+          if (!promColIndexes.includes(col) && col !== generalColIndex && col > 1) {
+            if (!isNaN(val) && val < 70) {
+              data.cell.styles.textColor = [220, 38, 38];
+            }
+          }
+        },
+      });
+
+      y = doc.lastAutoTable.finalY + 20;
+
+      // ---- Leyenda de estado al final ----
+      const totalPassed = students.filter(st => {
+        const ns = activities.map(a => parseFloat(grades[a.id]?.[st.id])).filter(n => !isNaN(n));
+        if (!ns.length) return false;
+        return ns.reduce((s,n)=>s+n,0)/ns.length >= 70;
+      }).length;
+      const totalFailed = students.length - totalPassed;
+
+      if (y > doc.internal.pageSize.height - 60) { doc.addPage(); y = 40; }
+
+      doc.setFillColor(240, 242, 255);
+      doc.roundedRect(20, y, pageW - 40, 32, 4, 4, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+      doc.setTextColor(27, 37, 128);
+      doc.text(`Total estudiantes: ${students.length}`, 32, y + 12);
+      doc.setTextColor(22, 163, 74);
+      doc.text(`Aprobados: ${totalPassed}`, 180, y + 12);
+      doc.setTextColor(220, 38, 38);
+      doc.text(`Reprobados: ${totalFailed}`, 290, y + 12);
+      doc.setTextColor(100, 100, 100);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+      doc.text('Nota aprobatoria: 70 puntos o mas', 400, y + 12);
+      doc.setTextColor(180, 180, 180);
+      doc.text('Verde = Aprobado   |   Rojo = Reprobado', 32, y + 24);
+    }
+
+    // ---- Pie de pagina en todas las paginas ----
+    const pages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setFillColor(27, 37, 128);
+      doc.rect(0, doc.internal.pageSize.height - 18, pageW, 18, 'F');
+      doc.setFontSize(8); doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`ClassRoom Pro  |  ${name}  |  Pag. ${i} de ${pages}`, pageW / 2, doc.internal.pageSize.height - 6, { align: 'center' });
+    }
+
+    doc.save(`${name.replace(/\s+/g,'_')}_calificaciones.pdf`);
+    toast('PDF generado y descargado. ✓');
+  }
+
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+
+  function filterGrades(query) {
+    const q = query.trim().toLowerCase();
+    const clearBtn = document.getElementById('search-clear-btn');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+
+    // Filtrar filas de todas las tablas de calificaciones
+    document.querySelectorAll('.grades-table tbody tr').forEach(row => {
+      const name = row.querySelector('td:first-child')?.textContent.toLowerCase() || '';
+      row.style.display = !q || name.includes(q) ? '' : 'none';
+    });
+
+    // Mostrar mensaje si no hay resultados en algún período
+    document.querySelectorAll('.grades-table tbody').forEach(tbody => {
+      const visible = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
+      let noRes = tbody.querySelector('.no-results-row');
+      if (!visible.length && q) {
+        if (!noRes) {
+          const cols = tbody.closest('table').querySelectorAll('th').length;
+          noRes = document.createElement('tr');
+          noRes.className = 'no-results-row';
+          noRes.innerHTML = `<td colspan="${cols}">No se encontró ningún estudiante con ese nombre.</td>`;
+          tbody.appendChild(noRes);
+        }
+      } else {
+        if (noRes) noRes.remove();
+      }
+    });
+  }
+
+  function clearSearch() {
+    const input = document.getElementById('grades-search');
+    if (input) { input.value = ''; filterGrades(''); input.focus(); }
+  }
+
+  // ===== AJUSTES DE PERFIL =====
+  function openSettings() {
+    // Rellena los campos con datos actuales
+    document.getElementById('settings-name').value = currentUser.name;
+    document.getElementById('settings-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('settings-avatar-name').textContent = currentUser.name;
+    document.getElementById('settings-avatar-email').textContent = currentUser.email;
+    document.getElementById('settings-email-current').value = currentUser.email;
+    // Limpia campos y mensajes
+    ['settings-pass-current','settings-pass-new','settings-pass-confirm','settings-email-new','settings-email-pass']
+      .forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+    ['settings-profile-error','settings-profile-success',
+     'settings-pass-error','settings-pass-success',
+     'settings-email-error','settings-email-success']
+      .forEach(id => hideMsg(id));
+    document.getElementById('pass-strength-wrap').classList.add('hidden');
+    // Activa primera pestaña
+    showSettingsTab('stab-profile', document.querySelector('.stab-btn'));
+    openModal('modal-settings');
+    // Listener de fuerza de contraseña
+    const np = document.getElementById('settings-pass-new');
+    np.oninput = () => checkPassStrength(np.value);
+  }
+
+  function showSettingsTab(tabId, btn) {
+    document.querySelectorAll('.stab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.stab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    ['settings-profile-error','settings-profile-success',
+     'settings-pass-error','settings-pass-success',
+     'settings-email-error','settings-email-success']
+      .forEach(id => hideMsg(id));
+  }
+
+  function saveProfileName() {
+    const name = document.getElementById('settings-name').value.trim();
+    hideMsg('settings-profile-error'); hideMsg('settings-profile-success');
+    if (!name) return showError('settings-profile-error', 'El nombre no puede estar vacío.');
+    const users = lsGet(KEY_USERS, []);
+    const idx = users.findIndex(u => u.email === currentUser.email);
+    if (idx === -1) return showError('settings-profile-error', 'No se encontró el usuario.');
+    users[idx].name = name;
+    lsSet(KEY_USERS, users);
+    currentUser.name = name;
+    // Actualiza UI
+    document.getElementById('dash-name').textContent = name;
+    const av = name.charAt(0).toUpperCase();
+    ['dash-avatar','mob-dash-avatar','settings-avatar'].forEach(id => {
+      const el = document.getElementById(id); if(el) el.textContent = av;
+    });
+    document.getElementById('settings-avatar-name').textContent = name;
+    const ok = document.getElementById('settings-profile-success');
+    ok.textContent = '✓ Nombre actualizado correctamente.'; ok.classList.remove('hidden');
+    toast('Nombre actualizado. ✓');
+  }
+
+  function checkPassStrength(val) {
+    const wrap = document.getElementById('pass-strength-wrap');
+    const fill = document.getElementById('pass-strength-fill');
+    const label = document.getElementById('pass-strength-label');
+    if (!val) { wrap.classList.add('hidden'); return; }
+    wrap.classList.remove('hidden');
+    let score = 0;
+    if (val.length >= 6) score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      {w:'20%', bg:'#ef4444', text:'Muy débil', col:'#ef4444'},
+      {w:'40%', bg:'#f97316', text:'Débil',     col:'#f97316'},
+      {w:'60%', bg:'#eab308', text:'Regular',   col:'#854d0e'},
+      {w:'80%', bg:'#22c55e', text:'Fuerte',    col:'#166534'},
+      {w:'100%',bg:'#16a34a', text:'Muy fuerte',col:'#14532d'},
+    ];
+    const lv = levels[Math.min(score, 4)];
+    fill.style.width = lv.w; fill.style.background = lv.bg;
+    label.textContent = lv.text; label.style.color = lv.col;
+  }
+
+  function togglePassVis(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+  }
+
+  function saveNewPassword() {
+    const current = document.getElementById('settings-pass-current').value;
+    const newP    = document.getElementById('settings-pass-new').value;
+    const confirm = document.getElementById('settings-pass-confirm').value;
+    hideMsg('settings-pass-error'); hideMsg('settings-pass-success');
+    if (!current || !newP || !confirm) return showError('settings-pass-error','Completa todos los campos.');
+    if (current !== currentUser.pass) return showError('settings-pass-error','La contraseña actual es incorrecta.');
+    if (newP.length < 6) return showError('settings-pass-error','La nueva contraseña debe tener al menos 6 caracteres.');
+    if (newP !== confirm) return showError('settings-pass-error','Las contraseñas no coinciden.');
+    const users = lsGet(KEY_USERS, []);
+    const idx = users.findIndex(u => u.email === currentUser.email);
+    if (idx === -1) return showError('settings-pass-error','No se encontró el usuario.');
+    users[idx].pass = newP;
+    lsSet(KEY_USERS, users);
+    currentUser.pass = newP;
+    document.getElementById('settings-pass-current').value = '';
+    document.getElementById('settings-pass-new').value = '';
+    document.getElementById('settings-pass-confirm').value = '';
+    document.getElementById('pass-strength-wrap').classList.add('hidden');
+    const ok = document.getElementById('settings-pass-success');
+    ok.textContent = '✓ Contraseña actualizada correctamente.'; ok.classList.remove('hidden');
+    toast('Contraseña cambiada. ✓');
+  }
+
+  function saveNewEmail() {
+    const newEmail = document.getElementById('settings-email-new').value.trim().toLowerCase();
+    const pass     = document.getElementById('settings-email-pass').value;
+    hideMsg('settings-email-error'); hideMsg('settings-email-success');
+    if (!newEmail || !pass) return showError('settings-email-error','Completa todos los campos.');
+    if (!newEmail.includes('@')) return showError('settings-email-error','Ingresa un correo válido.');
+    if (newEmail === currentUser.email) return showError('settings-email-error','El nuevo correo es igual al actual.');
+    if (pass !== currentUser.pass) return showError('settings-email-error','Contraseña incorrecta.');
+    const users = lsGet(KEY_USERS, []);
+    if (users.find(u => u.email === newEmail)) return showError('settings-email-error','Ese correo ya está en uso por otra cuenta.');
+    const idx = users.findIndex(u => u.email === currentUser.email);
+    if (idx === -1) return showError('settings-email-error','No se encontró el usuario.');
+    const oldEmail = currentUser.email;
+    users[idx].email = newEmail;
+    lsSet(KEY_USERS, users);
+    // Actualizar sesiones que pertenecen al usuario
+    const sessions = lsGet(KEY_SESSIONS, []);
+    sessions.forEach(s => { if(s.owner === oldEmail) s.owner = newEmail; });
+    lsSet(KEY_SESSIONS, sessions);
+    // Actualizar sesión activa guardada
+    lsSet(KEY_CURRENT, newEmail);
+    currentUser.email = newEmail;
+    document.getElementById('dash-email').textContent = newEmail;
+    document.getElementById('settings-email-current').value = newEmail;
+    document.getElementById('settings-avatar-email').textContent = newEmail;
+    document.getElementById('settings-email-new').value = '';
+    document.getElementById('settings-email-pass').value = '';
+    const ok = document.getElementById('settings-email-success');
+    ok.textContent = '✓ Correo actualizado. Úsalo la próxima vez que inicies sesión.';
+    ok.classList.remove('hidden');
+    toast('Correo actualizado. ✓');
+  }
+
+  // ===================================================
+  // MÓDULO DE ASISTENCIA — Período escolar RD 2024-2025
+  // ===================================================
+
+  // Período escolar dominicano: aprox. 1 ago 2024 – 27 jun 2025
+  // Tandas: mañana y tarde, lunes a viernes
+  const ATT_SCHOOL_START = new Date(2024, 7, 1);  // 1 agosto 2024
+  const ATT_SCHOOL_END   = new Date(2025, 5, 27); // 27 junio 2025
+
+  // Recesos / feriados nacionales RD (no hay clases)
+  const ATT_HOLIDAYS_RD = {
+    // Feriados nacionales movibles/fijos
+    '2024-08-16': 'Restauración',
+    '2024-09-24': 'Día de las Mercedes',
+    '2024-11-01': 'Día de Todos los Santos',
+    '2024-11-06': 'Día de la Constitución',
+    '2024-12-25': 'Navidad',
+    '2025-01-01': 'Año Nuevo',
+    '2025-01-06': 'Día de Reyes',
+    '2025-01-21': 'Altagracia',
+    '2025-01-26': 'Duarte',
+    '2025-02-27': 'Independencia',
+    '2025-04-14': 'Lunes Santo',
+    '2025-04-15': 'Martes Santo',
+    '2025-04-16': 'Miércoles Santo',
+    '2025-04-17': 'Jueves Santo',
+    '2025-04-18': 'Viernes Santo',
+    '2025-05-01': 'Día del Trabajo',
+    '2025-06-19': 'Corpus Christi',
+  };
+
+  // Recesos (rangos sin clase)
+  const ATT_BREAKS = [
+    { start: new Date(2024,11,20), end: new Date(2025, 0, 6),  label: 'Receso navideño' },
+    { start: new Date(2025, 1,17), end: new Date(2025, 1,21),  label: 'Receso Carnaval' },
+    { start: new Date(2025, 3,14), end: new Date(2025, 3,18),  label: 'Semana Santa' },
+  ];
+
+  // Estado de asistencia — currentWeekStart (Date del lunes de la semana visible)
+  let attWeekStart = null;
+
+  function attDateKey(d) {
+    return d.toISOString().slice(0,10); // YYYY-MM-DD
+  }
+
+  function attIsHoliday(d) {
+    const key = attDateKey(d);
+    if (ATT_HOLIDAYS_RD[key]) return ATT_HOLIDAYS_RD[key];
+    for (const b of ATT_BREAKS) {
+      if (d >= b.start && d <= b.end) return b.label;
+    }
+    return null;
+  }
+
+  function attIsSchoolDay(d) {
+    const dow = d.getDay(); // 0=dom,6=sab
+    if (dow === 0 || dow === 6) return false;
+    if (d < ATT_SCHOOL_START || d > ATT_SCHOOL_END) return false;
+    if (attIsHoliday(d)) return false;
+    return true;
+  }
+
+  function attMondayOf(d) {
+    const day = d.getDay();
+    const diff = (day === 0) ? -6 : 1 - day;
+    const m = new Date(d);
+    m.setDate(d.getDate() + diff);
+    m.setHours(0,0,0,0);
+    return m;
+  }
+
+  function attAddDays(d, n) {
+    const r = new Date(d); r.setDate(r.getDate() + n); return r;
+  }
+
+  function attFmtShort(d) {
+    return d.toLocaleDateString('es-DO', {weekday:'short', day:'numeric'});
+  }
+
+  function attFmtLong(d) {
+    return d.toLocaleDateString('es-DO', {weekday:'long', day:'numeric', month:'long'});
+  }
+
+  function attFmtDate(d) {
+    return d.toLocaleDateString('es-DO', {day:'numeric', month:'short'});
+  }
+
+  function initAttendance() {
+    if (!attWeekStart) {
+      // Posicionar en la semana actual, o en el inicio del período si fuera del rango
+      const today = new Date(); today.setHours(0,0,0,0);
+      const base = today >= ATT_SCHOOL_START && today <= ATT_SCHOOL_END
+        ? today : ATT_SCHOOL_START;
+      attWeekStart = attMondayOf(base);
+    }
+    buildMonthJump();
+    renderAttendance();
+  }
+
+  function buildMonthJump() {
+    const sel = document.getElementById('att-month-jump');
+    if (!sel) return;
+    sel.innerHTML = '';
+    // Genera lista de meses del período
+    let d = new Date(ATT_SCHOOL_START);
+    d.setDate(1);
+    while (d <= ATT_SCHOOL_END) {
+      const val = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+      const label = d.toLocaleDateString('es-DO', {month:'long', year:'numeric'});
+      const opt = document.createElement('option');
+      opt.value = val; opt.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+      sel.appendChild(opt);
+      d.setMonth(d.getMonth()+1);
+    }
+    // Seleccionar mes actual de la semana visible
+    const cur = `${attWeekStart.getFullYear()}-${String(attWeekStart.getMonth()+1).padStart(2,'0')}`;
+    sel.value = cur;
+  }
+
+  function jumpToMonth(val) {
+    const [y, m] = val.split('-').map(Number);
+    const first = new Date(y, m-1, 1);
+    attWeekStart = attMondayOf(first < ATT_SCHOOL_START ? ATT_SCHOOL_START : first);
+    renderAttendance();
+    syncMonthJump();
+  }
+
+  function syncMonthJump() {
+    const sel = document.getElementById('att-month-jump');
+    if (!sel) return;
+    const cur = `${attWeekStart.getFullYear()}-${String(attWeekStart.getMonth()+1).padStart(2,'0')}`;
+    sel.value = cur;
+  }
+
+  function attendancePrevWeek() {
+    const prev = attAddDays(attWeekStart, -7);
+    if (prev < attMondayOf(ATT_SCHOOL_START)) return;
+    attWeekStart = prev;
+    renderAttendance();
+    syncMonthJump();
+  }
+
+  function attendanceNextWeek() {
+    const next = attAddDays(attWeekStart, 7);
+    if (next > ATT_SCHOOL_END) return;
+    attWeekStart = next;
+    renderAttendance();
+    syncMonthJump();
+  }
+
+  function getAttRecord() {
+    if (!currentSession.attendance) currentSession.attendance = {};
+    return currentSession.attendance;
+  }
+
+  function setAttStatus(dateKey, studentId, status) {
+    const att = getAttRecord();
+    if (!att[dateKey]) att[dateKey] = {};
+    if (att[dateKey][studentId] === status) {
+      delete att[dateKey][studentId]; // toggle off si mismo
+    } else {
+      att[dateKey][studentId] = status; // 'P' o 'A'
+    }
+    saveSession();
+    // Actualizar botones en la vista sin re-render completo
+    ['P','A'].forEach(s => {
+      const btn = document.getElementById(`att-${dateKey}-${studentId}-${s}`);
+      if (btn) btn.classList.toggle('active', att[dateKey]?.[studentId] === s);
+    });
+    // Actualizar fila de totales
+    updateAttTotals(dateKey);
+    updateAttSummary();
+  }
+
+  function updateAttTotals(dateKey) {
+    if (!currentSession.students.length) return;
+    const att = getAttRecord();
+    const p = currentSession.students.filter(s => att[dateKey]?.[s.id] === 'P').length;
+    const a = currentSession.students.filter(s => att[dateKey]?.[s.id] === 'A').length;
+    const total = currentSession.students.length;
+    const el = document.getElementById(`att-total-${dateKey}`);
+    if (el) el.innerHTML = `<span style="color:var(--green)">${p}P</span> / <span style="color:var(--red)">${a}A</span> / <span style="color:var(--text3)">${total - p - a}—</span>`;
+  }
+
+  function renderAttendance() {
+    const wrap = document.getElementById('att-table-wrap');
+    const labelEl = document.getElementById('att-week-label');
+    const periodEl = document.getElementById('att-period-info');
+    if (!wrap) return;
+
+    const students = currentSession.students;
+
+    if (!students.length) {
+      wrap.innerHTML = '<div class="att-no-students">👥 Agrega estudiantes para registrar asistencia.</div>';
+      if (labelEl) labelEl.textContent = '';
+      return;
+    }
+
+    // Días de esta semana (lun–vie)
+    const days = Array.from({length:5}, (_,i) => attAddDays(attWeekStart, i));
+    const weekEnd = days[4];
+
+    // Label de semana
+    if (labelEl) {
+      labelEl.textContent = `${attFmtDate(attWeekStart)} – ${attFmtDate(weekEnd)}`;
+    }
+
+    // Info de período escolar
+    if (periodEl) {
+      periodEl.innerHTML = `Período escolar RD &nbsp;·&nbsp; <strong>${attFmtDate(ATT_SCHOOL_START)} – ${attFmtDate(ATT_SCHOOL_END)}</strong>`;
+    }
+
+    const att = getAttRecord();
+
+    // Detectar si hay receso esta semana
+    const holidayNotes = new Set();
+    days.forEach(d => {
+      const h = attIsHoliday(d);
+      if (h) holidayNotes.add(h);
+    });
+
+    let tableHtml = '';
+    if (holidayNotes.size) {
+      holidayNotes.forEach(n => {
+        tableHtml += `<div class="att-holiday-note">🗓 ${n}</div>`;
+      });
+    }
+
+    tableHtml += `<table class="att-table"><thead><tr>
+      <th class="att-th-name"># Estudiante</th>`;
+
+    days.forEach(d => {
+      const h = attIsHoliday(d);
+      const cls = h ? ' holiday' : '';
+      tableHtml += `<th class="${cls}">${attFmtShort(d)}${h ? `<br><span style="font-size:10px;opacity:.75">${h.length > 12 ? h.slice(0,12)+'…' : h}</span>` : ''}</th>`;
+    });
+    tableHtml += `</tr></thead><tbody>`;
+
+    students.forEach((st, idx) => {
+      tableHtml += `<tr>
+        <td class="att-td-name"><span style="color:var(--text3);margin-right:6px;font-size:11px">${idx+1}</span>${esc(st.name)}</td>`;
+      days.forEach(d => {
+        const key = attDateKey(d);
+        const h = attIsHoliday(d);
+        if (h) {
+          tableHtml += `<td class="holiday">—</td>`;
+        } else {
+          const cur = att[key]?.[st.id] || '';
+          tableHtml += `<td>
+            <div class="att-btn-wrap">
+              <button id="att-${key}-${st.id}-P" class="att-btn p-btn${cur==='P'?' active':''}"
+                onclick="App.setAttStatus('${key}','${st.id}','P')">P</button>
+              <button id="att-${key}-${st.id}-A" class="att-btn a-btn${cur==='A'?' active':''}"
+                onclick="App.setAttStatus('${key}','${st.id}','A')">A</button>
+            </div>
+          </td>`;
+        }
+      });
+      tableHtml += `</tr>`;
+    });
+
+    // Fila de totales
+    tableHtml += `<tr class="att-total-row">
+      <td class="att-td-name" style="font-family:'Nunito',sans-serif;font-weight:900;font-size:12px;color:var(--indigo)">TOTAL DEL DÍA</td>`;
+    days.forEach(d => {
+      const key = attDateKey(d);
+      const h = attIsHoliday(d);
+      if (h) {
+        tableHtml += `<td>—</td>`;
+      } else {
+        const p = students.filter(s => att[key]?.[s.id] === 'P').length;
+        const a = students.filter(s => att[key]?.[s.id] === 'A').length;
+        const total = students.length;
+        tableHtml += `<td id="att-total-${key}"><span style="color:var(--green)">${p}P</span> / <span style="color:var(--red)">${a}A</span> / <span style="color:var(--text3)">${total-p-a}—</span></td>`;
+      }
+    });
+    tableHtml += `</tr></tbody></table>`;
+
+    wrap.innerHTML = tableHtml;
+    updateAttSummary();
+  }
+
+  function updateAttSummary() {
+    const container = document.getElementById('att-summary');
+    if (!container || !currentSession) return;
+    const students = currentSession.students;
+    if (!students.length) { container.innerHTML = ''; return; }
+    const att = getAttRecord();
+
+    // Calcular todas las fechas de clases del período
+    const allDays = [];
+    let d = new Date(ATT_SCHOOL_START);
+    while (d <= ATT_SCHOOL_END) {
+      if (attIsSchoolDay(d)) allDays.push(attDateKey(d));
+      d = attAddDays(d, 1);
+    }
+    const totalDays = allDays.length;
+
+    // Filtrar a los que tienen al menos un registro
+    const hasSomeData = allDays.some(key => Object.keys(att[key] || {}).length > 0);
+    if (!hasSomeData) { container.innerHTML = ''; return; }
+
+    let html = `<div class="att-summary-title">📊 Resumen acumulado del período</div>
+    <div class="att-summary-grid">`;
+
+    students.forEach((st, idx) => {
+      const pCount = allDays.filter(k => att[k]?.[st.id] === 'P').length;
+      const aCount = allDays.filter(k => att[k]?.[st.id] === 'A').length;
+      const recorded = pCount + aCount;
+      const pct = recorded ? Math.round(pCount / recorded * 100) : null;
+      const pctColor = pct === null ? 'var(--text3)' : pct >= 80 ? 'var(--green)' : pct >= 60 ? '#f97316' : 'var(--red)';
+      const bgColor = pct === null ? 'var(--indigo-soft)' : pct >= 80 ? 'var(--green-soft)' : pct >= 60 ? '#fff7ed' : 'var(--red-soft)';
+      const txtColor = pct === null ? 'var(--indigo)' : pct >= 80 ? 'var(--green)' : pct >= 60 ? '#c2410c' : 'var(--red)';
+
+      html += `<div class="att-summary-card">
+        <div class="att-summary-num" style="background:${bgColor};color:${txtColor}">${idx+1}</div>
+        <div style="flex:1;min-width:0">
+          <div class="att-summary-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(st.name)}</div>
+          <div class="att-summary-stat">P: ${pCount} &nbsp;·&nbsp; A: ${aCount} &nbsp;·&nbsp; Reg: ${recorded}</div>
+        </div>
+        <div class="att-summary-pct" style="color:${pctColor}">${pct !== null ? pct+'%' : '—'}</div>
+      </div>`;
+    });
+
+    html += `</div>`;
+    container.innerHTML = html;
+  }
+
+  function exportAttendancePDF() {
+    if (!currentSession) return;
+    const { jsPDF } = window.jspdf;
+    const students = currentSession.students;
+    if (!students.length) return toast('No hay estudiantes para exportar.', 'error');
+
+    const att = getAttRecord();
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+    const pageW = doc.internal.pageSize.width;
+
+    // ---- Encabezado ----
+    doc.setFillColor(27, 37, 128);
+    doc.rect(0, 0, pageW, 52, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(255,255,255);
+    doc.text('ClassRoom Pro — Registro de Asistencia', 40, 22);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(255,200,140);
+    doc.text(`Sesión: ${currentSession.name}`, 40, 38);
+    doc.text(`Docente: ${currentUser.name}   |   Fecha: ${new Date().toLocaleDateString('es-DO')}`, pageW-40, 38, { align:'right' });
+    doc.setTextColor(0,0,0);
+
+    // ---- Generar tabla por mes ----
+    let y = 65;
+
+    // Agrupar días de clases por mes
+    const byMonth = {};
+    let d = new Date(ATT_SCHOOL_START);
+    while (d <= ATT_SCHOOL_END) {
+      if (attIsSchoolDay(d)) {
+        const mk = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+        if (!byMonth[mk]) byMonth[mk] = [];
+        byMonth[mk].push(attDateKey(d));
+      }
+      d = attAddDays(d, 1);
+    }
+
+    // Solo exportar meses con al menos un dato registrado
+    const monthsWithData = Object.keys(byMonth).filter(mk =>
+      byMonth[mk].some(key => Object.keys(att[key] || {}).length > 0)
+    );
+
+    if (!monthsWithData.length) {
+      doc.setFontSize(11); doc.text('No hay registros de asistencia aún.', 40, y);
+    } else {
+      monthsWithData.forEach(mk => {
+        const days = byMonth[mk];
+        const [yr, mo] = mk.split('-');
+        const monthLabel = new Date(parseInt(yr), parseInt(mo)-1, 1)
+          .toLocaleDateString('es-DO', {month:'long', year:'numeric'});
+
+        // Título de mes
+        if (y > doc.internal.pageSize.height - 80) { doc.addPage(); y = 40; }
+        doc.setFillColor(240, 242, 255);
+        doc.roundedRect(20, y, pageW-40, 22, 3, 3, 'F');
+        doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(27,37,128);
+        doc.text(`📅 ${monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}  (${days.length} días de clase)`, 28, y+14);
+        y += 28;
+
+        // Limitar a 20 días por tabla para que quepa
+        const chunks = [];
+        for (let i=0; i<days.length; i+=20) chunks.push(days.slice(i, i+20));
+
+        chunks.forEach(chunk => {
+          const head = [['#', 'Estudiante', ...chunk.map(k => {
+            const dt = new Date(k+'T12:00:00');
+            return dt.toLocaleDateString('es-DO', {weekday:'short', day:'numeric'});
+          }), 'P', 'A', '%']];
+
+          const body = students.map((st, idx) => {
+            const pCount = chunk.filter(k => att[k]?.[st.id]==='P').length;
+            const aCount = chunk.filter(k => att[k]?.[st.id]==='A').length;
+            const pct = (pCount+aCount) ? Math.round(pCount/(pCount+aCount)*100) : null;
+            return [
+              idx+1,
+              st.name,
+              ...chunk.map(k => att[k]?.[st.id] || '—'),
+              pCount, aCount,
+              pct !== null ? pct+'%' : '—'
+            ];
+          });
+
+          doc.autoTable({
+            startY: y,
+            head, body,
+            theme: 'grid',
+            styles: { fontSize: 7, cellPadding: 3, halign: 'center', valign: 'middle', lineColor:[200,205,240], lineWidth:.3 },
+            headStyles: { fillColor:[27,37,128], textColor:[255,255,255], fontStyle:'bold', fontSize:7 },
+            columnStyles: {
+              0: { cellWidth: 18, halign:'center' },
+              1: { cellWidth: 110, halign:'left', fontStyle:'bold' },
+              [chunk.length+2]: { cellWidth: 20, fontStyle:'bold', textColor:[22,163,74] },
+              [chunk.length+3]: { cellWidth: 20, fontStyle:'bold', textColor:[220,38,38] },
+              [chunk.length+4]: { cellWidth: 28, fontStyle:'bold' },
+            },
+            alternateRowStyles: { fillColor:[245,246,255] },
+            margin: { left:20, right:20 },
+            didParseCell: (data) => {
+              if (data.section !== 'body') return;
+              const val = data.cell.raw;
+              if (val === 'P') { data.cell.styles.textColor=[22,163,74]; data.cell.styles.fontStyle='bold'; }
+              if (val === 'A') { data.cell.styles.textColor=[220,38,38]; data.cell.styles.fontStyle='bold'; }
+              // Columna %
+              const lastCol = chunk.length + 4;
+              if (data.column.index === lastCol) {
+                const n = parseInt(val);
+                if (!isNaN(n)) {
+                  data.cell.styles.textColor = n >= 80 ? [22,163,74] : n >= 60 ? [194,65,12] : [220,38,38];
+                  data.cell.styles.fillColor = n >= 80 ? [220,252,231] : n >= 60 ? [255,247,237] : [254,226,226];
+                }
+              }
+            },
+          });
+          y = doc.lastAutoTable.finalY + 12;
+        });
+        y += 10;
+      });
+    }
+
+    // ---- Pie de página ----
+    const pages = doc.internal.getNumberOfPages();
+    for (let i=1; i<=pages; i++) {
+      doc.setPage(i);
+      doc.setFillColor(27,37,128);
+      doc.rect(0, doc.internal.pageSize.height-18, pageW, 18, 'F');
+      doc.setFontSize(8); doc.setTextColor(255,255,255); doc.setFont('helvetica','normal');
+      doc.text(`ClassRoom Pro  |  Asistencia: ${currentSession.name}  |  Pág. ${i} de ${pages}`, pageW/2, doc.internal.pageSize.height-6, {align:'center'});
+    }
+
+    doc.save(`${currentSession.name.replace(/\s+/g,'_')}_asistencia.pdf`);
+    toast('PDF de asistencia generado. ✓');
+  }
+
+  // ===== FIN MÓDULO ASISTENCIA =====
+
+  function toggleImport(panelId) {
+    const panel = document.getElementById(panelId);
+    panel.classList.toggle('hidden');
+    if (!panel.classList.contains('hidden')) {
+      // focus the textarea
+      const ta = panel.querySelector('textarea');
+      if (ta) { ta.focus(); ta.addEventListener('input', () => updateImportCount(panelId)); }
+    }
+  }
+
+  function updateImportCount(panelId) {
+    const ta = document.getElementById(panelId === 'import-students' ? 'import-students-text' : 'import-activities-text');
+    const countEl = document.getElementById(panelId === 'import-students' ? 'import-students-count' : 'import-activities-count');
+    if (!ta || !countEl) return;
+    const lines = ta.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    countEl.textContent = lines.length ? `${lines.length} elemento${lines.length !== 1 ? 's' : ''} detectado${lines.length !== 1 ? 's' : ''}` : '';
+  }
+
+  function clearImport(textareaId, countId) {
+    const ta = document.getElementById(textareaId);
+    const ct = document.getElementById(countId);
+    if (ta) ta.value = '';
+    if (ct) ct.textContent = '';
+  }
+
+  function importStudents() {
+    const ta = document.getElementById('import-students-text');
+    if (!ta) return;
+    const lines = ta.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (!lines.length) return toast('No hay nombres para importar.', 'error');
+    let added = 0, skipped = 0;
+    lines.forEach(name => {
+      const exists = currentSession.students.some(s => s.name.toLowerCase() === name.toLowerCase());
+      if (exists) { skipped++; return; }
+      currentSession.students.push({ id: `st_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, name });
+      added++;
+    });
+    saveSession();
+    renderStudents(); renderGrades();
+    ta.value = '';
+    document.getElementById('import-students-count').textContent = '';
+    document.getElementById('import-students').classList.add('hidden');
+    const msg = added ? `✓ ${added} estudiante${added !== 1 ? 's' : ''} importado${added !== 1 ? 's' : ''}${skipped ? `. ${skipped} duplicado${skipped !== 1 ? 's' : ''} omitido${skipped !== 1 ? 's' : ''}` : ''}` : `Sin cambios: ${skipped} duplicado${skipped !== 1 ? 's' : ''} omitido${skipped !== 1 ? 's' : ''}`;
+    toast(msg, added ? 'success' : 'error');
+  }
+
+  const VALID_TYPES = ['Tarea','Examen','Exposición','Proyecto','Participación'];
+
+  function importActivities() {
+    const ta = document.getElementById('import-activities-text');
+    const defType = document.getElementById('import-act-type')?.value || 'Tarea';
+    const defPeriod = document.getElementById('import-act-period')?.value || '1';
+    if (!ta) return;
+    const lines = ta.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (!lines.length) return toast('No hay actividades para importar.', 'error');
+    let added = 0, skipped = 0;
+    lines.forEach(line => {
+      const parts = line.split(',').map(p => p.trim());
+      const name = parts[0];
+      if (!name) return;
+      const exists = currentSession.activities.some(a => a.name.toLowerCase() === name.toLowerCase());
+      if (exists) { skipped++; return; }
+      let type = defType, period = defPeriod;
+      if (parts[1]) {
+        const t = VALID_TYPES.find(v => v.toLowerCase() === parts[1].toLowerCase());
+        if (t) type = t;
+      }
+      if (parts[2] && ['1','2','3','4'].includes(parts[2].trim())) period = parts[2].trim();
+      const act = { id: `act_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, name, type, period };
+      currentSession.activities.push(act);
+      if (!currentSession.grades[act.id]) currentSession.grades[act.id] = {};
+      added++;
+    });
+    saveSession();
+    renderActivities(); renderGrades();
+    ta.value = '';
+    document.getElementById('import-activities-count').textContent = '';
+    document.getElementById('import-activities').classList.add('hidden');
+    const msg = added ? `✓ ${added} actividad${added !== 1 ? 'es' : ''} importada${added !== 1 ? 's' : ''}${skipped ? `. ${skipped} duplicada${skipped !== 1 ? 's' : ''} omitida${skipped !== 1 ? 's' : ''}` : ''}` : `Sin cambios: ${skipped} duplicada${skipped !== 1 ? 's' : ''} omitida${skipped !== 1 ? 's' : ''}`;
+    toast(msg, added ? 'success' : 'error');
+  }
+
+  return {
+    login, logout, register, showLogin, showRegister,
+    openCreateSession, createSession,
+    openDeleteSession, confirmDeleteSession,
+    enterSession, goToDashboard, showTab,
+    openAddStudent, addStudent, deleteStudent,
+    openAddActivity, addActivity, deleteActivity,
+    saveGrade, updateRowAvg, exportPDF, closeModal,
+    filterGrades, clearSearch,
+    toggleImport, clearImport, importStudents, importActivities,
+    openSettings, showSettingsTab, saveProfileName,
+    togglePassVis, saveNewPassword, saveNewEmail,
+    setAttStatus, attendancePrevWeek, attendanceNextWeek,
+    jumpToMonth, exportAttendancePDF,
+  };
+})();
+
+// =============================================
+// DATOS DE DEMO - Se cargan solo si no hay datos previos
+// =============================================
+(function seedDemoData() {
+  const SEED_KEY = 'crp_seeded_v2';
+  if (localStorage.getItem(SEED_KEY)) return;
+
+  const demoUsers = [{"name": "Prof. Carmen Lucía Guerrero", "email": "prueba@gmail.com", "pass": "123456"}];
+  const demoSessions = [{"id": "s_1776072415207", "owner": "prueba@gmail.com", "name": "Fundamentos de la Educación", "desc": "1er cuatrimestre — Grupo A", "students": [{"id": "st_1776072415207", "name": "Roberto Carlos Tejada"}, {"id": "st_1776072415208", "name": "Ángel Rafael Herrera"}, {"id": "st_1776072415209", "name": "Carmen Lucía Guerrero"}, {"id": "st_1776072415210", "name": "Genaro Alexis Morel"}, {"id": "st_1776072415211", "name": "Juan Carlos Núñez"}, {"id": "st_1776072415212", "name": "Luis Alberto Batista"}, {"id": "st_1776072415213", "name": "Glenny Rocío Sánchez"}, {"id": "st_1776072415214", "name": "Luisa Fernanda Méndez"}, {"id": "st_1776072415215", "name": "Zuleika Esperanza German"}, {"id": "st_1776072415216", "name": "Pedro Pablo Encarnación"}, {"id": "st_1776072415217", "name": "Adalgisa Beltrán"}, {"id": "st_1776072415218", "name": "Andrés Felipe Rosario"}, {"id": "st_1776072415219", "name": "Rosario Almánzar"}, {"id": "st_1776072415220", "name": "Cristóbal Jiménez"}, {"id": "st_1776072415221", "name": "Jairon Emmanuel Segura"}, {"id": "st_1776072415222", "name": "Yulissa Margarita Suriel"}, {"id": "st_1776072415223", "name": "Wanda Lisette Pimentel"}, {"id": "st_1776072415224", "name": "Keyla Massiel Comprés"}, {"id": "st_1776072415225", "name": "Javier Ernesto Taveras"}, {"id": "st_1776072415226", "name": "Natalia Espinal"}, {"id": "st_1776072415227", "name": "Franklin Javier Almonte"}, {"id": "st_1776072415228", "name": "Hipolita Mercedes Liriano"}, {"id": "st_1776072415229", "name": "Esmelin de Jesús Canela"}, {"id": "st_1776072415230", "name": "Josefina Santos"}, {"id": "st_1776072415231", "name": "Mariela Volquez"}, {"id": "st_1776072415232", "name": "Bladimiro Augusto Rosario"}, {"id": "st_1776072415233", "name": "Soraya Massiel de la Rosa"}, {"id": "st_1776072415234", "name": "Ramón Díaz"}, {"id": "st_1776072415235", "name": "Dulce María Flores"}, {"id": "st_1776072415236", "name": "Darío Enmanuel Disla"}], "activities": [{"id": "act_1776072415207", "name": "Ensayo: corrientes pedagógicas", "type": "Tarea", "period": "1"}, {"id": "act_1776072415208", "name": "Examen parcial 1", "type": "Examen", "period": "1"}, {"id": "act_1776072415209", "name": "Exposición: sistemas educativos", "type": "Exposición", "period": "2"}, {"id": "act_1776072415210", "name": "Informe de lectura", "type": "Tarea", "period": "2"}, {"id": "act_1776072415211", "name": "Examen parcial 2", "type": "Examen", "period": "3"}, {"id": "act_1776072415212", "name": "Proyecto final integrador", "type": "Proyecto", "period": "4"}], "grades": {"act_1776072415207": {"st_1776072415207": 84.6, "st_1776072415208": 83.9, "st_1776072415209": 87.9, "st_1776072415210": 90.7, "st_1776072415211": 70.1, "st_1776072415212": 86.5, "st_1776072415213": 91.3, "st_1776072415214": 90.9, "st_1776072415215": 63.0, "st_1776072415216": 84.8, "st_1776072415217": 92.5, "st_1776072415218": 97.2, "st_1776072415219": 85.4, "st_1776072415220": 81.4, "st_1776072415221": 82.5, "st_1776072415222": 75.3, "st_1776072415223": 76.0, "st_1776072415224": 90.3, "st_1776072415225": 80.6, "st_1776072415226": 50.5, "st_1776072415227": 85.1, "st_1776072415228": 88.2, "st_1776072415229": 42.3, "st_1776072415230": 92.5, "st_1776072415231": 61.0, "st_1776072415232": 79.0, "st_1776072415233": 76.0, "st_1776072415234": 76.9, "st_1776072415235": 80.8, "st_1776072415236": 92.7}, "act_1776072415208": {"st_1776072415207": 82.6, "st_1776072415208": 96.4, "st_1776072415209": 86.4, "st_1776072415210": 84.3, "st_1776072415211": 73.0, "st_1776072415212": 88.6, "st_1776072415213": 94.7, "st_1776072415214": 82.9, "st_1776072415215": 82.7, "st_1776072415216": 77.4, "st_1776072415217": 91.3, "st_1776072415218": 85.1, "st_1776072415219": 91.4, "st_1776072415220": 88.7, "st_1776072415221": 60.9, "st_1776072415222": 75.1, "st_1776072415223": 91.7, "st_1776072415224": 76.6, "st_1776072415225": 52.2, "st_1776072415226": 81.7, "st_1776072415227": 70.4, "st_1776072415228": 79.6, "st_1776072415229": 91.6, "st_1776072415230": 74.8, "st_1776072415231": 91.2, "st_1776072415232": 86.3, "st_1776072415233": 93.6, "st_1776072415234": 86.7, "st_1776072415235": 70.4, "st_1776072415236": 80.5}, "act_1776072415209": {"st_1776072415207": 78.3, "st_1776072415208": 66.3, "st_1776072415209": 85.2, "st_1776072415210": 67.8, "st_1776072415211": 86.1, "st_1776072415212": 89.2, "st_1776072415213": 78.2, "st_1776072415214": 79.7, "st_1776072415215": 84.6, "st_1776072415216": 89.1, "st_1776072415217": 84.1, "st_1776072415218": 85.1, "st_1776072415219": 37.7, "st_1776072415220": 79.2, "st_1776072415221": 60.5, "st_1776072415222": 85.2, "st_1776072415223": 66.6, "st_1776072415224": 92.6, "st_1776072415225": 87.1, "st_1776072415226": 94.4, "st_1776072415227": 79.6, "st_1776072415228": 62.7, "st_1776072415229": 77.0, "st_1776072415230": 82.4, "st_1776072415231": 73.2, "st_1776072415232": 75.7, "st_1776072415233": 73.3, "st_1776072415234": 96.6, "st_1776072415235": 69.6, "st_1776072415236": 31.2}, "act_1776072415210": {"st_1776072415207": 86.2, "st_1776072415208": 66.4, "st_1776072415209": 93.2, "st_1776072415210": 85.4, "st_1776072415211": 90.6, "st_1776072415212": 97.9, "st_1776072415213": 79.7, "st_1776072415214": 81.9, "st_1776072415215": 38.7, "st_1776072415216": 76.3, "st_1776072415217": 84.9, "st_1776072415218": 83.3, "st_1776072415219": 95.2, "st_1776072415220": 76.2, "st_1776072415221": 63.0, "st_1776072415222": 91.5, "st_1776072415223": 76.5, "st_1776072415224": 91.3, "st_1776072415225": 69.6, "st_1776072415226": 61.7, "st_1776072415227": 57.5, "st_1776072415228": 91.7, "st_1776072415229": 84.9, "st_1776072415230": 61.5, "st_1776072415231": 89.4, "st_1776072415232": 96.5, "st_1776072415233": 64.9, "st_1776072415234": 94.2, "st_1776072415235": 76.8, "st_1776072415236": 68.3}, "act_1776072415211": {"st_1776072415207": 74.7, "st_1776072415208": 81.3, "st_1776072415209": 49.2, "st_1776072415210": 71.4, "st_1776072415211": 66.2, "st_1776072415212": 88.2, "st_1776072415213": 81.9, "st_1776072415214": 91.5, "st_1776072415215": 67.7, "st_1776072415216": 65.2, "st_1776072415217": 77.1, "st_1776072415218": 35.0, "st_1776072415219": 66.0, "st_1776072415220": 85.6, "st_1776072415221": 53.1, "st_1776072415222": 95.0, "st_1776072415223": 92.4, "st_1776072415224": 73.3, "st_1776072415225": 77.7, "st_1776072415226": 92.0, "st_1776072415227": 79.6, "st_1776072415228": 40.2, "st_1776072415229": 89.1, "st_1776072415230": 73.1, "st_1776072415231": 89.9, "st_1776072415232": 76.7, "st_1776072415233": 93.8, "st_1776072415234": 77.0, "st_1776072415235": 82.3, "st_1776072415236": 87.1}, "act_1776072415212": {"st_1776072415207": 77.7, "st_1776072415208": 84.0, "st_1776072415209": 96.4, "st_1776072415210": 55.8, "st_1776072415211": 74.0, "st_1776072415212": 81.9, "st_1776072415213": 75.1, "st_1776072415214": 63.3, "st_1776072415215": 91.9, "st_1776072415216": 90.3, "st_1776072415217": 94.8, "st_1776072415218": 81.9, "st_1776072415219": 86.2, "st_1776072415220": 83.5, "st_1776072415221": 67.6, "st_1776072415222": 73.2, "st_1776072415223": 84.6, "st_1776072415224": 78.5, "st_1776072415225": 75.8, "st_1776072415226": 95.3, "st_1776072415227": 60.9, "st_1776072415228": 80.2, "st_1776072415229": 82.7, "st_1776072415230": 32.4, "st_1776072415231": 89.1, "st_1776072415232": 73.2, "st_1776072415233": 74.8, "st_1776072415234": 80.1, "st_1776072415235": 52.1, "st_1776072415236": 93.0}}}, {"id": "s_1776072415208", "owner": "prueba@gmail.com", "name": "Lengua Española para Maestros", "desc": "1er cuatrimestre — Grupo A", "students": [{"id": "st_1776072416207", "name": "Yahaira Concepción"}, {"id": "st_1776072416208", "name": "Esmeralda Taveras"}, {"id": "st_1776072416209", "name": "Bladimir Suero"}, {"id": "st_1776072416210", "name": "Roberto Carlos Tejada"}, {"id": "st_1776072416211", "name": "Eddy Manuel Castillo"}, {"id": "st_1776072416212", "name": "Dilcia Noemí Familia"}, {"id": "st_1776072416213", "name": "Yolanda Martínez"}, {"id": "st_1776072416214", "name": "Jairon Emmanuel Segura"}, {"id": "st_1776072416215", "name": "Cristóbal Jiménez"}, {"id": "st_1776072416216", "name": "Luisa Fernanda Méndez"}, {"id": "st_1776072416217", "name": "Alexis Rondón"}, {"id": "st_1776072416218", "name": "César Augusto Féliz"}, {"id": "st_1776072416219", "name": "Leandro Sebastián Caba"}, {"id": "st_1776072416220", "name": "Franklin Osiris Bautista"}, {"id": "st_1776072416221", "name": "Ramón Díaz"}, {"id": "st_1776072416222", "name": "Indhira Josefina Arias"}, {"id": "st_1776072416223", "name": "Reymon Adonis Piña"}, {"id": "st_1776072416224", "name": "Milagros de la Cruz"}, {"id": "st_1776072416225", "name": "Sonia Beatriz Acosta"}, {"id": "st_1776072416226", "name": "Yulissa Margarita Suriel"}, {"id": "st_1776072416227", "name": "Francisca Domínguez"}, {"id": "st_1776072416228", "name": "Héctor Daniel Corporán"}, {"id": "st_1776072416229", "name": "Adalgisa Beltrán"}, {"id": "st_1776072416230", "name": "Glenny Rocío Sánchez"}, {"id": "st_1776072416231", "name": "Nelson Javier Matos"}, {"id": "st_1776072416232", "name": "Darío Enmanuel Disla"}, {"id": "st_1776072416233", "name": "Javier Ernesto Taveras"}, {"id": "st_1776072416234", "name": "Soraya Massiel de la Rosa"}, {"id": "st_1776072416235", "name": "Víctor Hugo Abreu"}, {"id": "st_1776072416236", "name": "Iris Valentina Novas"}], "activities": [{"id": "act_1776072415307", "name": "Taller de ortografía", "type": "Tarea", "period": "1"}, {"id": "act_1776072415308", "name": "Prueba de comprensión lectora", "type": "Examen", "period": "1"}, {"id": "act_1776072415309", "name": "Exposición oral", "type": "Exposición", "period": "2"}, {"id": "act_1776072415310", "name": "Análisis de texto literario", "type": "Tarea", "period": "3"}, {"id": "act_1776072415311", "name": "Examen final", "type": "Examen", "period": "4"}, {"id": "act_1776072415312", "name": "Participación en clase", "type": "Participación", "period": "4"}], "grades": {"act_1776072415307": {"st_1776072416207": 94.4, "st_1776072416208": 81.8, "st_1776072416209": 82.2, "st_1776072416210": 85.8, "st_1776072416211": 75.2, "st_1776072416212": 52.4, "st_1776072416213": 85.0, "st_1776072416214": 97.6, "st_1776072416215": 91.9, "st_1776072416216": 87.8, "st_1776072416217": 81.0, "st_1776072416218": 85.7, "st_1776072416219": 78.6, "st_1776072416220": 93.0, "st_1776072416221": 89.8, "st_1776072416222": 89.5, "st_1776072416223": 96.8, "st_1776072416224": 62.9, "st_1776072416225": 76.8, "st_1776072416226": 95.8, "st_1776072416227": 90.6, "st_1776072416228": 96.3, "st_1776072416229": 69.2, "st_1776072416230": 62.6, "st_1776072416231": 96.6, "st_1776072416232": 64.4, "st_1776072416233": 67.1, "st_1776072416234": 97.5, "st_1776072416235": 91.8, "st_1776072416236": 71.7}, "act_1776072415308": {"st_1776072416207": 78.3, "st_1776072416208": 73.1, "st_1776072416209": 78.1, "st_1776072416210": 67.8, "st_1776072416211": 85.3, "st_1776072416212": 40.1, "st_1776072416213": 91.6, "st_1776072416214": 76.0, "st_1776072416215": 66.6, "st_1776072416216": 92.3, "st_1776072416217": 74.7, "st_1776072416218": 63.6, "st_1776072416219": 78.3, "st_1776072416220": 49.3, "st_1776072416221": 90.3, "st_1776072416222": 83.7, "st_1776072416223": 74.0, "st_1776072416224": 67.6, "st_1776072416225": 78.1, "st_1776072416226": 62.3, "st_1776072416227": 80.7, "st_1776072416228": 68.5, "st_1776072416229": 76.6, "st_1776072416230": 36.0, "st_1776072416231": 71.2, "st_1776072416232": 83.3, "st_1776072416233": 89.0, "st_1776072416234": 95.8, "st_1776072416235": 96.4, "st_1776072416236": 65.1}, "act_1776072415309": {"st_1776072416207": 89.6, "st_1776072416208": 78.1, "st_1776072416209": 77.0, "st_1776072416210": 85.2, "st_1776072416211": 65.6, "st_1776072416212": 73.4, "st_1776072416213": 93.8, "st_1776072416214": 93.8, "st_1776072416215": 80.7, "st_1776072416216": 84.4, "st_1776072416217": 94.2, "st_1776072416218": 84.4, "st_1776072416219": 30.8, "st_1776072416220": 83.4, "st_1776072416221": 83.2, "st_1776072416222": 47.5, "st_1776072416223": 39.8, "st_1776072416224": 74.9, "st_1776072416225": 48.4, "st_1776072416226": 97.9, "st_1776072416227": 76.3, "st_1776072416228": 78.3, "st_1776072416229": 75.0, "st_1776072416230": 95.3, "st_1776072416231": 46.9, "st_1776072416232": 46.1, "st_1776072416233": 90.2, "st_1776072416234": 75.8, "st_1776072416235": 77.2, "st_1776072416236": 88.1}, "act_1776072415310": {"st_1776072416207": 78.1, "st_1776072416208": 70.6, "st_1776072416209": 69.0, "st_1776072416210": 60.7, "st_1776072416211": 95.9, "st_1776072416212": 87.7, "st_1776072416213": 75.6, "st_1776072416214": 97.9, "st_1776072416215": 64.8, "st_1776072416216": 84.2, "st_1776072416217": 92.7, "st_1776072416218": 88.7, "st_1776072416219": 88.4, "st_1776072416220": 76.1, "st_1776072416221": 74.2, "st_1776072416222": 36.0, "st_1776072416223": 78.7, "st_1776072416224": 81.2, "st_1776072416225": 89.4, "st_1776072416226": 94.3, "st_1776072416227": 86.2, "st_1776072416228": 87.1, "st_1776072416229": 88.3, "st_1776072416230": 71.2, "st_1776072416231": 89.2, "st_1776072416232": 68.1, "st_1776072416233": 95.9, "st_1776072416234": 76.5, "st_1776072416235": 73.4, "st_1776072416236": 74.5}, "act_1776072415311": {"st_1776072416207": 83.9, "st_1776072416208": 96.8, "st_1776072416209": 97.5, "st_1776072416210": 65.9, "st_1776072416211": 74.4, "st_1776072416212": 81.1, "st_1776072416213": 82.7, "st_1776072416214": 93.8, "st_1776072416215": 78.5, "st_1776072416216": 76.8, "st_1776072416217": 67.4, "st_1776072416218": 87.4, "st_1776072416219": 68.8, "st_1776072416220": 78.6, "st_1776072416221": 95.4, "st_1776072416222": 60.6, "st_1776072416223": 74.3, "st_1776072416224": 56.1, "st_1776072416225": 73.0, "st_1776072416226": 76.4, "st_1776072416227": 86.6, "st_1776072416228": 95.1, "st_1776072416229": 87.5, "st_1776072416230": 93.1, "st_1776072416231": 75.5, "st_1776072416232": 82.6, "st_1776072416233": 65.9, "st_1776072416234": 92.7, "st_1776072416235": 88.2, "st_1776072416236": 91.6}, "act_1776072415312": {"st_1776072416207": 75.9, "st_1776072416208": 82.9, "st_1776072416209": 74.9, "st_1776072416210": 95.1, "st_1776072416211": 73.9, "st_1776072416212": 81.2, "st_1776072416213": 68.1, "st_1776072416214": 87.7, "st_1776072416215": 86.2, "st_1776072416216": 83.8, "st_1776072416217": 74.5, "st_1776072416218": 94.5, "st_1776072416219": 80.3, "st_1776072416220": 76.3, "st_1776072416221": 74.3, "st_1776072416222": 54.0, "st_1776072416223": 79.6, "st_1776072416224": 88.4, "st_1776072416225": 83.6, "st_1776072416226": 93.8, "st_1776072416227": 83.1, "st_1776072416228": 78.5, "st_1776072416229": 83.2, "st_1776072416230": 90.3, "st_1776072416231": 74.9, "st_1776072416232": 93.1, "st_1776072416233": 42.8, "st_1776072416234": 96.2, "st_1776072416235": 71.4, "st_1776072416236": 80.7}}}, {"id": "s_1776072415209", "owner": "prueba@gmail.com", "name": "Matemática para la Educación Primaria", "desc": "2do cuatrimestre — Grupo A", "students": [{"id": "st_1776072417207", "name": "Wanda Lisette Pimentel"}, {"id": "st_1776072417208", "name": "Franklin Javier Almonte"}, {"id": "st_1776072417209", "name": "Nelson Javier Matos"}, {"id": "st_1776072417210", "name": "Andrés Felipe Rosario"}, {"id": "st_1776072417211", "name": "Rosario Almánzar"}, {"id": "st_1776072417212", "name": "Paola Arisleidy Luna"}, {"id": "st_1776072417213", "name": "Euclides Reinaldo Faña"}, {"id": "st_1776072417214", "name": "Reymon Adonis Piña"}, {"id": "st_1776072417215", "name": "Zuleika Esperanza German"}, {"id": "st_1776072417216", "name": "Javier Ernesto Taveras"}, {"id": "st_1776072417217", "name": "Indhira Josefina Arias"}, {"id": "st_1776072417218", "name": "Yolanda Martínez"}, {"id": "st_1776072417219", "name": "Eddy Manuel Castillo"}, {"id": "st_1776072417220", "name": "Greysi Anabel Féliz"}, {"id": "st_1776072417221", "name": "Dulce María Flores"}, {"id": "st_1776072417222", "name": "Alexis Rondón"}, {"id": "st_1776072417223", "name": "Milagros de la Cruz"}, {"id": "st_1776072417224", "name": "Altagracia Pérez"}, {"id": "st_1776072417225", "name": "Darlín Yesenia Ortiz"}, {"id": "st_1776072417226", "name": "Freddy Antonio Polanco"}, {"id": "st_1776072417227", "name": "Pedro Pablo Encarnación"}, {"id": "st_1776072417228", "name": "Keyla Massiel Comprés"}, {"id": "st_1776072417229", "name": "Hipolita Mercedes Liriano"}, {"id": "st_1776072417230", "name": "Bladimir Suero"}, {"id": "st_1776072417231", "name": "Carmen Lucía Guerrero"}, {"id": "st_1776072417232", "name": "Jairon Emmanuel Segura"}, {"id": "st_1776072417233", "name": "Darío Enmanuel Disla"}, {"id": "st_1776072417234", "name": "Miguel Ángel Reyes"}, {"id": "st_1776072417235", "name": "Wendy Fabiola Rivas"}, {"id": "st_1776072417236", "name": "Claribel Rodríguez"}], "activities": [{"id": "act_1776072415407", "name": "Tarea: números y operaciones", "type": "Tarea", "period": "1"}, {"id": "act_1776072415408", "name": "Examen parcial 1", "type": "Examen", "period": "1"}, {"id": "act_1776072415409", "name": "Proyecto: material didáctico", "type": "Proyecto", "period": "2"}, {"id": "act_1776072415410", "name": "Tarea: geometría y medidas", "type": "Tarea", "period": "3"}, {"id": "act_1776072415411", "name": "Exposición de tema matemático", "type": "Exposición", "period": "3"}, {"id": "act_1776072415412", "name": "Examen final", "type": "Examen", "period": "4"}], "grades": {"act_1776072415407": {"st_1776072417207": 51.8, "st_1776072417208": 86.0, "st_1776072417209": 71.8, "st_1776072417210": 79.3, "st_1776072417211": 97.1, "st_1776072417212": 89.0, "st_1776072417213": 85.4, "st_1776072417214": 90.8, "st_1776072417215": 95.2, "st_1776072417216": 84.0, "st_1776072417217": 71.4, "st_1776072417218": 85.3, "st_1776072417219": 86.4, "st_1776072417220": 76.0, "st_1776072417221": 80.7, "st_1776072417222": 79.7, "st_1776072417223": 68.2, "st_1776072417224": 86.6, "st_1776072417225": 48.1, "st_1776072417226": 81.7, "st_1776072417227": 84.6, "st_1776072417228": 80.0, "st_1776072417229": 51.8, "st_1776072417230": 81.5, "st_1776072417231": 76.3, "st_1776072417232": 74.9, "st_1776072417233": 46.5, "st_1776072417234": 77.8, "st_1776072417235": 75.7, "st_1776072417236": 35.7}, "act_1776072415408": {"st_1776072417207": 96.6, "st_1776072417208": 85.7, "st_1776072417209": 78.6, "st_1776072417210": 74.9, "st_1776072417211": 96.8, "st_1776072417212": 79.9, "st_1776072417213": 67.8, "st_1776072417214": 88.5, "st_1776072417215": 96.6, "st_1776072417216": 64.8, "st_1776072417217": 92.6, "st_1776072417218": 95.3, "st_1776072417219": 79.7, "st_1776072417220": 68.6, "st_1776072417221": 90.6, "st_1776072417222": 70.4, "st_1776072417223": 88.9, "st_1776072417224": 72.0, "st_1776072417225": 85.8, "st_1776072417226": 85.7, "st_1776072417227": 83.5, "st_1776072417228": 90.6, "st_1776072417229": 62.8, "st_1776072417230": 65.8, "st_1776072417231": 82.3, "st_1776072417232": 96.5, "st_1776072417233": 77.9, "st_1776072417234": 98.0, "st_1776072417235": 74.6, "st_1776072417236": 89.1}, "act_1776072415409": {"st_1776072417207": 41.1, "st_1776072417208": 87.8, "st_1776072417209": 70.1, "st_1776072417210": 80.6, "st_1776072417211": 67.5, "st_1776072417212": 86.0, "st_1776072417213": 97.1, "st_1776072417214": 80.5, "st_1776072417215": 77.7, "st_1776072417216": 82.2, "st_1776072417217": 80.8, "st_1776072417218": 78.0, "st_1776072417219": 85.6, "st_1776072417220": 97.0, "st_1776072417221": 84.8, "st_1776072417222": 85.8, "st_1776072417223": 81.3, "st_1776072417224": 77.0, "st_1776072417225": 95.9, "st_1776072417226": 91.3, "st_1776072417227": 80.9, "st_1776072417228": 79.2, "st_1776072417229": 92.1, "st_1776072417230": 75.1, "st_1776072417231": 96.8, "st_1776072417232": 74.5, "st_1776072417233": 97.8, "st_1776072417234": 80.1, "st_1776072417235": 38.2, "st_1776072417236": 79.4}, "act_1776072415410": {"st_1776072417207": 91.3, "st_1776072417208": 94.7, "st_1776072417209": 77.1, "st_1776072417210": 83.2, "st_1776072417211": 80.9, "st_1776072417212": 75.3, "st_1776072417213": 93.2, "st_1776072417214": 61.1, "st_1776072417215": 86.2, "st_1776072417216": 87.8, "st_1776072417217": 83.0, "st_1776072417218": 62.3, "st_1776072417219": 93.4, "st_1776072417220": 92.9, "st_1776072417221": 57.2, "st_1776072417222": 89.0, "st_1776072417223": 77.7, "st_1776072417224": 75.5, "st_1776072417225": 84.3, "st_1776072417226": 65.0, "st_1776072417227": 89.0, "st_1776072417228": 38.3, "st_1776072417229": 67.0, "st_1776072417230": 66.8, "st_1776072417231": 37.5, "st_1776072417232": 79.0, "st_1776072417233": 53.6, "st_1776072417234": 80.4, "st_1776072417235": 71.4, "st_1776072417236": 43.1}, "act_1776072415411": {"st_1776072417207": 82.3, "st_1776072417208": 75.9, "st_1776072417209": 97.4, "st_1776072417210": 81.4, "st_1776072417211": 97.5, "st_1776072417212": 86.0, "st_1776072417213": 67.1, "st_1776072417214": 89.5, "st_1776072417215": 75.6, "st_1776072417216": 82.2, "st_1776072417217": 77.6, "st_1776072417218": 49.3, "st_1776072417219": 79.6, "st_1776072417220": 87.0, "st_1776072417221": 68.2, "st_1776072417222": 77.9, "st_1776072417223": 73.2, "st_1776072417224": 81.2, "st_1776072417225": 95.4, "st_1776072417226": 83.3, "st_1776072417227": 93.0, "st_1776072417228": 83.9, "st_1776072417229": 62.0, "st_1776072417230": 63.1, "st_1776072417231": 94.9, "st_1776072417232": 87.1, "st_1776072417233": 86.4, "st_1776072417234": 88.8, "st_1776072417235": 81.8, "st_1776072417236": 77.4}, "act_1776072415412": {"st_1776072417207": 95.6, "st_1776072417208": 64.8, "st_1776072417209": 57.6, "st_1776072417210": 91.8, "st_1776072417211": 92.4, "st_1776072417212": 73.1, "st_1776072417213": 74.3, "st_1776072417214": 81.6, "st_1776072417215": 81.6, "st_1776072417216": 82.6, "st_1776072417217": 71.7, "st_1776072417218": 74.7, "st_1776072417219": 72.0, "st_1776072417220": 62.5, "st_1776072417221": 76.1, "st_1776072417222": 69.0, "st_1776072417223": 96.6, "st_1776072417224": 78.1, "st_1776072417225": 90.5, "st_1776072417226": 76.3, "st_1776072417227": 91.0, "st_1776072417228": 61.2, "st_1776072417229": 34.8, "st_1776072417230": 73.3, "st_1776072417231": 57.9, "st_1776072417232": 78.8, "st_1776072417233": 83.6, "st_1776072417234": 76.1, "st_1776072417235": 58.7, "st_1776072417236": 84.0}}}, {"id": "s_1776072415210", "owner": "prueba@gmail.com", "name": "Psicología del Desarrollo Infantil", "desc": "2do cuatrimestre — Grupo A", "students": [{"id": "st_1776072418207", "name": "Francisca Domínguez"}, {"id": "st_1776072418208", "name": "Dilcia Noemí Familia"}, {"id": "st_1776072418209", "name": "Luis Alberto Batista"}, {"id": "st_1776072418210", "name": "Rosario Almánzar"}, {"id": "st_1776072418211", "name": "Nelson Javier Matos"}, {"id": "st_1776072418212", "name": "Andrés Felipe Rosario"}, {"id": "st_1776072418213", "name": "Ramón Díaz"}, {"id": "st_1776072418214", "name": "Claribel Rodríguez"}, {"id": "st_1776072418215", "name": "Glenny Rocío Sánchez"}, {"id": "st_1776072418216", "name": "Iris Valentina Novas"}, {"id": "st_1776072418217", "name": "Hipolita Mercedes Liriano"}, {"id": "st_1776072418218", "name": "Bladimir Suero"}, {"id": "st_1776072418219", "name": "Wendy Fabiola Rivas"}, {"id": "st_1776072418220", "name": "Darlín Yesenia Ortiz"}, {"id": "st_1776072418221", "name": "Víctor Hugo Abreu"}, {"id": "st_1776072418222", "name": "Cristóbal Jiménez"}, {"id": "st_1776072418223", "name": "Eddy Manuel Castillo"}, {"id": "st_1776072418224", "name": "Euclides Reinaldo Faña"}, {"id": "st_1776072418225", "name": "Yamile Rodríguez"}, {"id": "st_1776072418226", "name": "Ángel Rafael Herrera"}, {"id": "st_1776072418227", "name": "Juan Carlos Núñez"}, {"id": "st_1776072418228", "name": "Javier Ernesto Taveras"}, {"id": "st_1776072418229", "name": "Luisa Fernanda Méndez"}, {"id": "st_1776072418230", "name": "Greysi Anabel Féliz"}, {"id": "st_1776072418231", "name": "Zuleika Esperanza German"}, {"id": "st_1776072418232", "name": "Keyla Massiel Comprés"}, {"id": "st_1776072418233", "name": "Yolanda Martínez"}, {"id": "st_1776072418234", "name": "Sonia Beatriz Acosta"}, {"id": "st_1776072418235", "name": "César Augusto Féliz"}, {"id": "st_1776072418236", "name": "Dulce María Flores"}], "activities": [{"id": "act_1776072415507", "name": "Resumen: etapas de Piaget", "type": "Tarea", "period": "1"}, {"id": "act_1776072415508", "name": "Examen parcial 1", "type": "Examen", "period": "2"}, {"id": "act_1776072415509", "name": "Estudio de caso infantil", "type": "Proyecto", "period": "2"}, {"id": "act_1776072415510", "name": "Exposición: teorías del aprendizaje", "type": "Exposición", "period": "3"}, {"id": "act_1776072415511", "name": "Examen final", "type": "Examen", "period": "4"}, {"id": "act_1776072415512", "name": "Participación y análisis", "type": "Participación", "period": "4"}], "grades": {"act_1776072415507": {"st_1776072418207": 73.4, "st_1776072418208": 86.0, "st_1776072418209": 80.0, "st_1776072418210": 90.5, "st_1776072418211": 74.5, "st_1776072418212": 56.4, "st_1776072418213": 85.2, "st_1776072418214": 71.8, "st_1776072418215": 88.1, "st_1776072418216": 66.6, "st_1776072418217": 92.3, "st_1776072418218": 76.1, "st_1776072418219": 75.0, "st_1776072418220": 61.7, "st_1776072418221": 69.9, "st_1776072418222": 32.0, "st_1776072418223": 52.9, "st_1776072418224": 82.7, "st_1776072418225": 78.9, "st_1776072418226": 73.5, "st_1776072418227": 93.4, "st_1776072418228": 87.7, "st_1776072418229": 92.1, "st_1776072418230": 86.9, "st_1776072418231": 77.7, "st_1776072418232": 69.4, "st_1776072418233": 95.9, "st_1776072418234": 90.8, "st_1776072418235": 91.7, "st_1776072418236": 89.3}, "act_1776072415508": {"st_1776072418207": 92.5, "st_1776072418208": 93.3, "st_1776072418209": 75.3, "st_1776072418210": 73.6, "st_1776072418211": 87.6, "st_1776072418212": 94.6, "st_1776072418213": 97.1, "st_1776072418214": 94.0, "st_1776072418215": 78.2, "st_1776072418216": 85.2, "st_1776072418217": 80.6, "st_1776072418218": 86.9, "st_1776072418219": 67.8, "st_1776072418220": 83.4, "st_1776072418221": 92.8, "st_1776072418222": 77.1, "st_1776072418223": 87.2, "st_1776072418224": 92.8, "st_1776072418225": 71.1, "st_1776072418226": 81.1, "st_1776072418227": 95.3, "st_1776072418228": 76.3, "st_1776072418229": 91.0, "st_1776072418230": 85.5, "st_1776072418231": 97.8, "st_1776072418232": 87.5, "st_1776072418233": 78.0, "st_1776072418234": 87.9, "st_1776072418235": 83.3, "st_1776072418236": 80.8}, "act_1776072415509": {"st_1776072418207": 97.9, "st_1776072418208": 80.4, "st_1776072418209": 80.6, "st_1776072418210": 88.2, "st_1776072418211": 88.9, "st_1776072418212": 85.9, "st_1776072418213": 76.8, "st_1776072418214": 78.4, "st_1776072418215": 95.5, "st_1776072418216": 76.2, "st_1776072418217": 57.7, "st_1776072418218": 93.9, "st_1776072418219": 63.9, "st_1776072418220": 89.1, "st_1776072418221": 81.7, "st_1776072418222": 80.1, "st_1776072418223": 76.0, "st_1776072418224": 75.6, "st_1776072418225": 78.0, "st_1776072418226": 85.1, "st_1776072418227": 61.1, "st_1776072418228": 71.3, "st_1776072418229": 92.7, "st_1776072418230": 85.4, "st_1776072418231": 65.6, "st_1776072418232": 51.8, "st_1776072418233": 82.0, "st_1776072418234": 85.2, "st_1776072418235": 36.7, "st_1776072418236": 80.7}, "act_1776072415510": {"st_1776072418207": 80.7, "st_1776072418208": 84.2, "st_1776072418209": 85.3, "st_1776072418210": 92.4, "st_1776072418211": 81.6, "st_1776072418212": 67.5, "st_1776072418213": 77.5, "st_1776072418214": 95.8, "st_1776072418215": 65.7, "st_1776072418216": 91.7, "st_1776072418217": 89.4, "st_1776072418218": 94.9, "st_1776072418219": 68.6, "st_1776072418220": 82.2, "st_1776072418221": 81.1, "st_1776072418222": 89.0, "st_1776072418223": 39.6, "st_1776072418224": 74.3, "st_1776072418225": 70.5, "st_1776072418226": 97.5, "st_1776072418227": 42.0, "st_1776072418228": 39.2, "st_1776072418229": 80.3, "st_1776072418230": 74.2, "st_1776072418231": 49.6, "st_1776072418232": 97.0, "st_1776072418233": 78.8, "st_1776072418234": 85.9, "st_1776072418235": 78.6, "st_1776072418236": 92.8}, "act_1776072415511": {"st_1776072418207": 55.6, "st_1776072418208": 89.6, "st_1776072418209": 84.5, "st_1776072418210": 98.0, "st_1776072418211": 77.3, "st_1776072418212": 77.2, "st_1776072418213": 73.0, "st_1776072418214": 95.4, "st_1776072418215": 80.1, "st_1776072418216": 84.4, "st_1776072418217": 88.4, "st_1776072418218": 89.7, "st_1776072418219": 92.8, "st_1776072418220": 93.4, "st_1776072418221": 54.1, "st_1776072418222": 82.2, "st_1776072418223": 73.3, "st_1776072418224": 76.0, "st_1776072418225": 75.7, "st_1776072418226": 90.7, "st_1776072418227": 73.9, "st_1776072418228": 86.7, "st_1776072418229": 82.9, "st_1776072418230": 84.9, "st_1776072418231": 44.1, "st_1776072418232": 66.8, "st_1776072418233": 77.4, "st_1776072418234": 78.3, "st_1776072418235": 74.0, "st_1776072418236": 77.3}, "act_1776072415512": {"st_1776072418207": 89.9, "st_1776072418208": 84.9, "st_1776072418209": 91.4, "st_1776072418210": 91.2, "st_1776072418211": 76.6, "st_1776072418212": 81.5, "st_1776072418213": 87.3, "st_1776072418214": 82.7, "st_1776072418215": 63.3, "st_1776072418216": 95.4, "st_1776072418217": 94.2, "st_1776072418218": 85.0, "st_1776072418219": 46.7, "st_1776072418220": 37.7, "st_1776072418221": 50.1, "st_1776072418222": 83.0, "st_1776072418223": 89.6, "st_1776072418224": 66.4, "st_1776072418225": 97.1, "st_1776072418226": 86.8, "st_1776072418227": 97.2, "st_1776072418228": 90.4, "st_1776072418229": 95.0, "st_1776072418230": 88.7, "st_1776072418231": 34.1, "st_1776072418232": 71.4, "st_1776072418233": 88.2, "st_1776072418234": 73.7, "st_1776072418235": 96.8, "st_1776072418236": 87.9}}}, {"id": "s_1776072415211", "owner": "prueba@gmail.com", "name": "Didáctica General", "desc": "3er cuatrimestre — Grupo A", "students": [{"id": "st_1776072419207", "name": "Juan Carlos Núñez"}, {"id": "st_1776072419208", "name": "Luis Alberto Batista"}, {"id": "st_1776072419209", "name": "Yahaira Concepción"}, {"id": "st_1776072419210", "name": "Adalgisa Beltrán"}, {"id": "st_1776072419211", "name": "Rosario Almánzar"}, {"id": "st_1776072419212", "name": "Yolanda Martínez"}, {"id": "st_1776072419213", "name": "Wanda Lisette Pimentel"}, {"id": "st_1776072419214", "name": "Glenny Rocío Sánchez"}, {"id": "st_1776072419215", "name": "Miguel Ángel Reyes"}, {"id": "st_1776072419216", "name": "César Augusto Féliz"}, {"id": "st_1776072419217", "name": "Soraya Massiel de la Rosa"}, {"id": "st_1776072419218", "name": "Paola Arisleidy Luna"}, {"id": "st_1776072419219", "name": "Javier Ernesto Taveras"}, {"id": "st_1776072419220", "name": "Roberto Carlos Tejada"}, {"id": "st_1776072419221", "name": "Wendy Fabiola Rivas"}, {"id": "st_1776072419222", "name": "Josefina Santos"}, {"id": "st_1776072419223", "name": "Sonia Beatriz Acosta"}, {"id": "st_1776072419224", "name": "Iris Valentina Novas"}, {"id": "st_1776072419225", "name": "Mariela Volquez"}, {"id": "st_1776072419226", "name": "Eddy Manuel Castillo"}, {"id": "st_1776072419227", "name": "Yulissa Margarita Suriel"}, {"id": "st_1776072419228", "name": "Ramón Díaz"}, {"id": "st_1776072419229", "name": "Cristóbal Jiménez"}, {"id": "st_1776072419230", "name": "Reymon Adonis Piña"}, {"id": "st_1776072419231", "name": "Alexis Rondón"}, {"id": "st_1776072419232", "name": "Franklin Javier Almonte"}, {"id": "st_1776072419233", "name": "Claribel Rodríguez"}, {"id": "st_1776072419234", "name": "Leandro Sebastián Caba"}, {"id": "st_1776072419235", "name": "Francisca Domínguez"}, {"id": "st_1776072419236", "name": "Dilcia Noemí Familia"}], "activities": [{"id": "act_1776072415607", "name": "Plan de clase modelo", "type": "Tarea", "period": "1"}, {"id": "act_1776072415608", "name": "Examen parcial", "type": "Examen", "period": "2"}, {"id": "act_1776072415609", "name": "Microclase demostrativa", "type": "Exposición", "period": "2"}, {"id": "act_1776072415610", "name": "Portafolio didáctico", "type": "Proyecto", "period": "3"}, {"id": "act_1776072415611", "name": "Examen final", "type": "Examen", "period": "4"}, {"id": "act_1776072415612", "name": "Participación activa", "type": "Participación", "period": "4"}], "grades": {"act_1776072415607": {"st_1776072419207": 93.7, "st_1776072419208": 67.0, "st_1776072419209": 91.1, "st_1776072419210": 90.8, "st_1776072419211": 60.7, "st_1776072419212": 77.1, "st_1776072419213": 69.8, "st_1776072419214": 90.1, "st_1776072419215": 75.8, "st_1776072419216": 87.7, "st_1776072419217": 78.9, "st_1776072419218": 60.5, "st_1776072419219": 94.6, "st_1776072419220": 93.3, "st_1776072419221": 86.5, "st_1776072419222": 73.2, "st_1776072419223": 31.9, "st_1776072419224": 86.0, "st_1776072419225": 80.4, "st_1776072419226": 81.0, "st_1776072419227": 73.3, "st_1776072419228": 89.6, "st_1776072419229": 79.1, "st_1776072419230": 86.1, "st_1776072419231": 64.8, "st_1776072419232": 87.7, "st_1776072419233": 66.5, "st_1776072419234": 85.4, "st_1776072419235": 86.2, "st_1776072419236": 78.8}, "act_1776072415608": {"st_1776072419207": 93.1, "st_1776072419208": 86.1, "st_1776072419209": 95.6, "st_1776072419210": 47.6, "st_1776072419211": 62.5, "st_1776072419212": 62.7, "st_1776072419213": 90.5, "st_1776072419214": 77.4, "st_1776072419215": 83.3, "st_1776072419216": 37.0, "st_1776072419217": 88.1, "st_1776072419218": 78.3, "st_1776072419219": 91.5, "st_1776072419220": 83.9, "st_1776072419221": 74.9, "st_1776072419222": 85.1, "st_1776072419223": 87.6, "st_1776072419224": 68.0, "st_1776072419225": 97.6, "st_1776072419226": 97.5, "st_1776072419227": 82.3, "st_1776072419228": 83.9, "st_1776072419229": 67.0, "st_1776072419230": 73.1, "st_1776072419231": 91.5, "st_1776072419232": 53.2, "st_1776072419233": 83.6, "st_1776072419234": 81.6, "st_1776072419235": 94.4, "st_1776072419236": 89.2}, "act_1776072415609": {"st_1776072419207": 61.3, "st_1776072419208": 78.7, "st_1776072419209": 64.5, "st_1776072419210": 80.6, "st_1776072419211": 94.2, "st_1776072419212": 86.5, "st_1776072419213": 87.7, "st_1776072419214": 97.9, "st_1776072419215": 80.8, "st_1776072419216": 77.1, "st_1776072419217": 95.6, "st_1776072419218": 61.2, "st_1776072419219": 91.7, "st_1776072419220": 91.3, "st_1776072419221": 73.6, "st_1776072419222": 74.7, "st_1776072419223": 92.5, "st_1776072419224": 90.5, "st_1776072419225": 81.8, "st_1776072419226": 94.1, "st_1776072419227": 92.6, "st_1776072419228": 80.2, "st_1776072419229": 48.9, "st_1776072419230": 64.4, "st_1776072419231": 79.3, "st_1776072419232": 78.8, "st_1776072419233": 82.0, "st_1776072419234": 82.1, "st_1776072419235": 31.5, "st_1776072419236": 90.1}, "act_1776072415610": {"st_1776072419207": 74.7, "st_1776072419208": 91.2, "st_1776072419209": 80.6, "st_1776072419210": 92.0, "st_1776072419211": 73.1, "st_1776072419212": 70.6, "st_1776072419213": 77.2, "st_1776072419214": 87.0, "st_1776072419215": 75.5, "st_1776072419216": 97.8, "st_1776072419217": 73.4, "st_1776072419218": 30.1, "st_1776072419219": 88.0, "st_1776072419220": 87.5, "st_1776072419221": 74.4, "st_1776072419222": 69.4, "st_1776072419223": 85.5, "st_1776072419224": 76.5, "st_1776072419225": 60.6, "st_1776072419226": 81.4, "st_1776072419227": 75.6, "st_1776072419228": 64.2, "st_1776072419229": 82.2, "st_1776072419230": 86.2, "st_1776072419231": 74.0, "st_1776072419232": 76.6, "st_1776072419233": 80.1, "st_1776072419234": 92.9, "st_1776072419235": 97.3, "st_1776072419236": 77.7}, "act_1776072415611": {"st_1776072419207": 76.6, "st_1776072419208": 89.1, "st_1776072419209": 87.0, "st_1776072419210": 31.5, "st_1776072419211": 47.2, "st_1776072419212": 89.4, "st_1776072419213": 95.2, "st_1776072419214": 67.7, "st_1776072419215": 76.3, "st_1776072419216": 79.0, "st_1776072419217": 80.8, "st_1776072419218": 61.9, "st_1776072419219": 81.1, "st_1776072419220": 86.1, "st_1776072419221": 94.2, "st_1776072419222": 63.6, "st_1776072419223": 68.5, "st_1776072419224": 85.2, "st_1776072419225": 30.6, "st_1776072419226": 34.6, "st_1776072419227": 66.2, "st_1776072419228": 35.4, "st_1776072419229": 87.5, "st_1776072419230": 90.5, "st_1776072419231": 63.0, "st_1776072419232": 84.4, "st_1776072419233": 67.4, "st_1776072419234": 75.7, "st_1776072419235": 37.3, "st_1776072419236": 82.9}, "act_1776072415612": {"st_1776072419207": 90.5, "st_1776072419208": 96.6, "st_1776072419209": 88.5, "st_1776072419210": 71.8, "st_1776072419211": 78.9, "st_1776072419212": 65.8, "st_1776072419213": 82.4, "st_1776072419214": 97.3, "st_1776072419215": 75.0, "st_1776072419216": 62.2, "st_1776072419217": 93.1, "st_1776072419218": 89.7, "st_1776072419219": 87.8, "st_1776072419220": 93.9, "st_1776072419221": 78.3, "st_1776072419222": 96.9, "st_1776072419223": 91.0, "st_1776072419224": 69.8, "st_1776072419225": 91.5, "st_1776072419226": 87.0, "st_1776072419227": 96.0, "st_1776072419228": 73.5, "st_1776072419229": 95.1, "st_1776072419230": 94.6, "st_1776072419231": 96.1, "st_1776072419232": 81.2, "st_1776072419233": 94.9, "st_1776072419234": 73.3, "st_1776072419235": 70.4, "st_1776072419236": 86.7}}}, {"id": "s_1776072415212", "owner": "prueba@gmail.com", "name": "Planificación y Evaluación Educativa", "desc": "3er cuatrimestre — Grupo A", "students": [{"id": "st_1776072420207", "name": "Freddy Antonio Polanco"}, {"id": "st_1776072420208", "name": "Wanda Lisette Pimentel"}, {"id": "st_1776072420209", "name": "Dilcia Noemí Familia"}, {"id": "st_1776072420210", "name": "Jairon Emmanuel Segura"}, {"id": "st_1776072420211", "name": "Javier Ernesto Taveras"}, {"id": "st_1776072420212", "name": "Yamile Rodríguez"}, {"id": "st_1776072420213", "name": "Bladimir Suero"}, {"id": "st_1776072420214", "name": "Esmelin de Jesús Canela"}, {"id": "st_1776072420215", "name": "Zuleika Esperanza German"}, {"id": "st_1776072420216", "name": "Cristóbal Jiménez"}, {"id": "st_1776072420217", "name": "Darlín Yesenia Ortiz"}, {"id": "st_1776072420218", "name": "Indhira Josefina Arias"}, {"id": "st_1776072420219", "name": "Wendy Fabiola Rivas"}, {"id": "st_1776072420220", "name": "Ángel Rafael Herrera"}, {"id": "st_1776072420221", "name": "Nelson Javier Matos"}, {"id": "st_1776072420222", "name": "Leandro Sebastián Caba"}, {"id": "st_1776072420223", "name": "Miguel Ángel Reyes"}, {"id": "st_1776072420224", "name": "Altagracia Pérez"}, {"id": "st_1776072420225", "name": "Bladimiro Augusto Rosario"}, {"id": "st_1776072420226", "name": "Yenifer Salcedo"}, {"id": "st_1776072420227", "name": "Iris Valentina Novas"}, {"id": "st_1776072420228", "name": "Esmeralda Taveras"}, {"id": "st_1776072420229", "name": "Claribel Rodríguez"}, {"id": "st_1776072420230", "name": "Dulce María Flores"}, {"id": "st_1776072420231", "name": "Ramón Díaz"}, {"id": "st_1776072420232", "name": "Reymon Adonis Piña"}, {"id": "st_1776072420233", "name": "Eddy Manuel Castillo"}, {"id": "st_1776072420234", "name": "Alexis Rondón"}, {"id": "st_1776072420235", "name": "Andrés Felipe Rosario"}, {"id": "st_1776072420236", "name": "Josefina Santos"}], "activities": [{"id": "act_1776072415707", "name": "Diseño de unidad curricular", "type": "Tarea", "period": "1"}, {"id": "act_1776072415708", "name": "Examen parcial", "type": "Examen", "period": "1"}, {"id": "act_1776072415709", "name": "Instrumento de evaluación", "type": "Proyecto", "period": "2"}, {"id": "act_1776072415710", "name": "Exposición: tipos de evaluación", "type": "Exposición", "period": "3"}, {"id": "act_1776072415711", "name": "Examen final", "type": "Examen", "period": "4"}, {"id": "act_1776072415712", "name": "Reflexión escrita", "type": "Tarea", "period": "4"}], "grades": {"act_1776072415707": {"st_1776072420207": 73.6, "st_1776072420208": 97.2, "st_1776072420209": 84.7, "st_1776072420210": 76.0, "st_1776072420211": 68.5, "st_1776072420212": 40.4, "st_1776072420213": 85.2, "st_1776072420214": 83.1, "st_1776072420215": 78.1, "st_1776072420216": 81.8, "st_1776072420217": 74.9, "st_1776072420218": 88.7, "st_1776072420219": 61.7, "st_1776072420220": 76.6, "st_1776072420221": 94.4, "st_1776072420222": 78.6, "st_1776072420223": 97.4, "st_1776072420224": 84.8, "st_1776072420225": 70.5, "st_1776072420226": 82.7, "st_1776072420227": 71.7, "st_1776072420228": 79.9, "st_1776072420229": 94.6, "st_1776072420230": 80.1, "st_1776072420231": 79.3, "st_1776072420232": 81.8, "st_1776072420233": 97.9, "st_1776072420234": 94.9, "st_1776072420235": 79.4, "st_1776072420236": 90.2}, "act_1776072415708": {"st_1776072420207": 96.1, "st_1776072420208": 68.9, "st_1776072420209": 69.3, "st_1776072420210": 84.0, "st_1776072420211": 77.7, "st_1776072420212": 80.6, "st_1776072420213": 67.4, "st_1776072420214": 92.8, "st_1776072420215": 84.4, "st_1776072420216": 91.2, "st_1776072420217": 36.7, "st_1776072420218": 94.3, "st_1776072420219": 92.0, "st_1776072420220": 94.2, "st_1776072420221": 85.4, "st_1776072420222": 92.7, "st_1776072420223": 94.9, "st_1776072420224": 77.7, "st_1776072420225": 97.8, "st_1776072420226": 91.8, "st_1776072420227": 93.4, "st_1776072420228": 75.2, "st_1776072420229": 81.8, "st_1776072420230": 74.4, "st_1776072420231": 87.6, "st_1776072420232": 76.9, "st_1776072420233": 80.2, "st_1776072420234": 66.3, "st_1776072420235": 97.2, "st_1776072420236": 91.3}, "act_1776072415709": {"st_1776072420207": 49.7, "st_1776072420208": 91.4, "st_1776072420209": 81.1, "st_1776072420210": 76.6, "st_1776072420211": 79.6, "st_1776072420212": 95.0, "st_1776072420213": 73.4, "st_1776072420214": 90.3, "st_1776072420215": 82.4, "st_1776072420216": 75.8, "st_1776072420217": 96.0, "st_1776072420218": 87.7, "st_1776072420219": 71.3, "st_1776072420220": 84.6, "st_1776072420221": 93.3, "st_1776072420222": 77.4, "st_1776072420223": 95.8, "st_1776072420224": 77.6, "st_1776072420225": 67.1, "st_1776072420226": 81.7, "st_1776072420227": 66.2, "st_1776072420228": 91.4, "st_1776072420229": 81.8, "st_1776072420230": 63.0, "st_1776072420231": 85.4, "st_1776072420232": 68.0, "st_1776072420233": 77.7, "st_1776072420234": 75.3, "st_1776072420235": 73.8, "st_1776072420236": 73.1}, "act_1776072415710": {"st_1776072420207": 80.2, "st_1776072420208": 40.8, "st_1776072420209": 81.4, "st_1776072420210": 76.7, "st_1776072420211": 90.7, "st_1776072420212": 77.8, "st_1776072420213": 94.4, "st_1776072420214": 48.0, "st_1776072420215": 91.8, "st_1776072420216": 89.3, "st_1776072420217": 93.2, "st_1776072420218": 47.6, "st_1776072420219": 91.4, "st_1776072420220": 81.2, "st_1776072420221": 66.5, "st_1776072420222": 78.1, "st_1776072420223": 94.7, "st_1776072420224": 87.5, "st_1776072420225": 76.6, "st_1776072420226": 94.8, "st_1776072420227": 92.0, "st_1776072420228": 74.0, "st_1776072420229": 52.3, "st_1776072420230": 74.5, "st_1776072420231": 89.1, "st_1776072420232": 47.0, "st_1776072420233": 67.2, "st_1776072420234": 82.3, "st_1776072420235": 88.5, "st_1776072420236": 65.1}, "act_1776072415711": {"st_1776072420207": 97.5, "st_1776072420208": 88.0, "st_1776072420209": 84.5, "st_1776072420210": 85.0, "st_1776072420211": 91.3, "st_1776072420212": 88.6, "st_1776072420213": 78.5, "st_1776072420214": 78.4, "st_1776072420215": 88.0, "st_1776072420216": 82.1, "st_1776072420217": 73.7, "st_1776072420218": 95.3, "st_1776072420219": 81.2, "st_1776072420220": 93.7, "st_1776072420221": 95.0, "st_1776072420222": 74.2, "st_1776072420223": 79.7, "st_1776072420224": 95.1, "st_1776072420225": 77.8, "st_1776072420226": 78.1, "st_1776072420227": 95.9, "st_1776072420228": 95.4, "st_1776072420229": 89.1, "st_1776072420230": 64.7, "st_1776072420231": 81.5, "st_1776072420232": 85.7, "st_1776072420233": 96.8, "st_1776072420234": 80.6, "st_1776072420235": 63.4, "st_1776072420236": 82.2}, "act_1776072415712": {"st_1776072420207": 89.1, "st_1776072420208": 74.5, "st_1776072420209": 67.6, "st_1776072420210": 87.9, "st_1776072420211": 76.9, "st_1776072420212": 83.8, "st_1776072420213": 87.9, "st_1776072420214": 91.3, "st_1776072420215": 90.3, "st_1776072420216": 96.7, "st_1776072420217": 77.5, "st_1776072420218": 64.1, "st_1776072420219": 69.8, "st_1776072420220": 90.2, "st_1776072420221": 85.1, "st_1776072420222": 95.2, "st_1776072420223": 88.8, "st_1776072420224": 46.7, "st_1776072420225": 74.9, "st_1776072420226": 77.6, "st_1776072420227": 85.5, "st_1776072420228": 96.4, "st_1776072420229": 54.7, "st_1776072420230": 94.3, "st_1776072420231": 35.7, "st_1776072420232": 88.3, "st_1776072420233": 63.9, "st_1776072420234": 82.8, "st_1776072420235": 80.9, "st_1776072420236": 68.2}}}, {"id": "s_1776072415213", "owner": "prueba@gmail.com", "name": "Práctica Docente I", "desc": "4to cuatrimestre — Grupo A", "students": [{"id": "st_1776072421207", "name": "Iris Valentina Novas"}, {"id": "st_1776072421208", "name": "Esmelin de Jesús Canela"}, {"id": "st_1776072421209", "name": "Bladimiro Augusto Rosario"}, {"id": "st_1776072421210", "name": "Altagracia Pérez"}, {"id": "st_1776072421211", "name": "Mariela Volquez"}, {"id": "st_1776072421212", "name": "Adalgisa Beltrán"}, {"id": "st_1776072421213", "name": "Víctor Hugo Abreu"}, {"id": "st_1776072421214", "name": "Milagros de la Cruz"}, {"id": "st_1776072421215", "name": "Héctor Daniel Corporán"}, {"id": "st_1776072421216", "name": "Eddy Manuel Castillo"}, {"id": "st_1776072421217", "name": "Darlín Yesenia Ortiz"}, {"id": "st_1776072421218", "name": "Andrés Felipe Rosario"}, {"id": "st_1776072421219", "name": "Greysi Anabel Féliz"}, {"id": "st_1776072421220", "name": "César Augusto Féliz"}, {"id": "st_1776072421221", "name": "Yulissa Margarita Suriel"}, {"id": "st_1776072421222", "name": "Esmeralda Taveras"}, {"id": "st_1776072421223", "name": "Indhira Josefina Arias"}, {"id": "st_1776072421224", "name": "Yolanda Martínez"}, {"id": "st_1776072421225", "name": "Darío Enmanuel Disla"}, {"id": "st_1776072421226", "name": "Luis Alberto Batista"}, {"id": "st_1776072421227", "name": "Dilcia Noemí Familia"}, {"id": "st_1776072421228", "name": "Zuleika Esperanza German"}, {"id": "st_1776072421229", "name": "Yamile Rodríguez"}, {"id": "st_1776072421230", "name": "Ángel Rafael Herrera"}, {"id": "st_1776072421231", "name": "Natalia Espinal"}, {"id": "st_1776072421232", "name": "Euclides Reinaldo Faña"}, {"id": "st_1776072421233", "name": "Miguel Ángel Reyes"}, {"id": "st_1776072421234", "name": "Yenifer Salcedo"}, {"id": "st_1776072421235", "name": "Nelson Javier Matos"}, {"id": "st_1776072421236", "name": "Keyla Massiel Comprés"}], "activities": [{"id": "act_1776072415807", "name": "Diario de observación", "type": "Tarea", "period": "1"}, {"id": "act_1776072415808", "name": "Informe de práctica 1", "type": "Tarea", "period": "2"}, {"id": "act_1776072415809", "name": "Clase modelo observada", "type": "Exposición", "period": "2"}, {"id": "act_1776072415810", "name": "Informe de práctica 2", "type": "Tarea", "period": "3"}, {"id": "act_1776072415811", "name": "Evaluación del tutor", "type": "Examen", "period": "3"}, {"id": "act_1776072415812", "name": "Informe final de práctica", "type": "Proyecto", "period": "4"}], "grades": {"act_1776072415807": {"st_1776072421207": 44.9, "st_1776072421208": 81.1, "st_1776072421209": 76.3, "st_1776072421210": 61.5, "st_1776072421211": 93.5, "st_1776072421212": 77.1, "st_1776072421213": 80.3, "st_1776072421214": 53.1, "st_1776072421215": 85.8, "st_1776072421216": 42.9, "st_1776072421217": 85.7, "st_1776072421218": 97.9, "st_1776072421219": 88.3, "st_1776072421220": 88.9, "st_1776072421221": 75.8, "st_1776072421222": 93.4, "st_1776072421223": 92.3, "st_1776072421224": 93.3, "st_1776072421225": 93.0, "st_1776072421226": 78.9, "st_1776072421227": 78.3, "st_1776072421228": 95.4, "st_1776072421229": 96.8, "st_1776072421230": 85.5, "st_1776072421231": 93.3, "st_1776072421232": 86.2, "st_1776072421233": 88.9, "st_1776072421234": 90.5, "st_1776072421235": 90.3, "st_1776072421236": 66.3}, "act_1776072415808": {"st_1776072421207": 92.8, "st_1776072421208": 89.3, "st_1776072421209": 60.1, "st_1776072421210": 65.0, "st_1776072421211": 90.2, "st_1776072421212": 95.3, "st_1776072421213": 82.7, "st_1776072421214": 86.8, "st_1776072421215": 82.9, "st_1776072421216": 88.5, "st_1776072421217": 82.0, "st_1776072421218": 79.0, "st_1776072421219": 94.8, "st_1776072421220": 91.0, "st_1776072421221": 78.6, "st_1776072421222": 92.6, "st_1776072421223": 90.1, "st_1776072421224": 40.2, "st_1776072421225": 92.2, "st_1776072421226": 84.9, "st_1776072421227": 84.4, "st_1776072421228": 84.7, "st_1776072421229": 96.8, "st_1776072421230": 87.8, "st_1776072421231": 37.4, "st_1776072421232": 60.5, "st_1776072421233": 78.1, "st_1776072421234": 95.7, "st_1776072421235": 84.3, "st_1776072421236": 83.9}, "act_1776072415809": {"st_1776072421207": 90.7, "st_1776072421208": 71.0, "st_1776072421209": 95.0, "st_1776072421210": 75.9, "st_1776072421211": 85.6, "st_1776072421212": 87.3, "st_1776072421213": 61.3, "st_1776072421214": 67.8, "st_1776072421215": 83.8, "st_1776072421216": 66.9, "st_1776072421217": 77.1, "st_1776072421218": 61.1, "st_1776072421219": 66.7, "st_1776072421220": 80.1, "st_1776072421221": 89.1, "st_1776072421222": 83.5, "st_1776072421223": 83.4, "st_1776072421224": 75.6, "st_1776072421225": 78.5, "st_1776072421226": 92.4, "st_1776072421227": 90.0, "st_1776072421228": 90.3, "st_1776072421229": 69.0, "st_1776072421230": 87.6, "st_1776072421231": 81.4, "st_1776072421232": 56.4, "st_1776072421233": 81.6, "st_1776072421234": 87.5, "st_1776072421235": 90.5, "st_1776072421236": 77.0}, "act_1776072415810": {"st_1776072421207": 61.7, "st_1776072421208": 72.0, "st_1776072421209": 79.5, "st_1776072421210": 82.3, "st_1776072421211": 75.4, "st_1776072421212": 74.2, "st_1776072421213": 95.6, "st_1776072421214": 82.8, "st_1776072421215": 94.2, "st_1776072421216": 83.3, "st_1776072421217": 74.2, "st_1776072421218": 66.4, "st_1776072421219": 68.5, "st_1776072421220": 87.5, "st_1776072421221": 96.0, "st_1776072421222": 81.8, "st_1776072421223": 79.3, "st_1776072421224": 88.5, "st_1776072421225": 95.4, "st_1776072421226": 86.9, "st_1776072421227": 97.1, "st_1776072421228": 92.5, "st_1776072421229": 86.6, "st_1776072421230": 84.3, "st_1776072421231": 74.5, "st_1776072421232": 93.4, "st_1776072421233": 86.7, "st_1776072421234": 73.6, "st_1776072421235": 80.9, "st_1776072421236": 32.3}, "act_1776072415811": {"st_1776072421207": 89.4, "st_1776072421208": 89.0, "st_1776072421209": 96.3, "st_1776072421210": 87.5, "st_1776072421211": 75.2, "st_1776072421212": 81.2, "st_1776072421213": 61.6, "st_1776072421214": 88.4, "st_1776072421215": 85.5, "st_1776072421216": 93.1, "st_1776072421217": 91.7, "st_1776072421218": 96.1, "st_1776072421219": 83.9, "st_1776072421220": 90.9, "st_1776072421221": 61.1, "st_1776072421222": 81.8, "st_1776072421223": 74.3, "st_1776072421224": 84.4, "st_1776072421225": 60.7, "st_1776072421226": 95.3, "st_1776072421227": 89.7, "st_1776072421228": 74.0, "st_1776072421229": 94.3, "st_1776072421230": 84.6, "st_1776072421231": 75.2, "st_1776072421232": 96.6, "st_1776072421233": 82.5, "st_1776072421234": 91.9, "st_1776072421235": 91.4, "st_1776072421236": 70.4}, "act_1776072415812": {"st_1776072421207": 82.4, "st_1776072421208": 75.9, "st_1776072421209": 75.1, "st_1776072421210": 74.1, "st_1776072421211": 81.3, "st_1776072421212": 86.5, "st_1776072421213": 71.5, "st_1776072421214": 77.6, "st_1776072421215": 78.4, "st_1776072421216": 87.8, "st_1776072421217": 97.9, "st_1776072421218": 88.2, "st_1776072421219": 93.0, "st_1776072421220": 93.0, "st_1776072421221": 89.1, "st_1776072421222": 90.7, "st_1776072421223": 54.9, "st_1776072421224": 94.6, "st_1776072421225": 77.4, "st_1776072421226": 50.7, "st_1776072421227": 89.4, "st_1776072421228": 95.1, "st_1776072421229": 90.4, "st_1776072421230": 83.6, "st_1776072421231": 78.9, "st_1776072421232": 66.8, "st_1776072421233": 84.6, "st_1776072421234": 61.4, "st_1776072421235": 62.3, "st_1776072421236": 94.1}}}];
+
+  const existingUsers = JSON.parse(localStorage.getItem('crp_users') || '[]');
+  if (!existingUsers.find(u => u.email === 'prueba@gmail.com')) {
+    existingUsers.push(...demoUsers);
+    localStorage.setItem('crp_users', JSON.stringify(existingUsers));
+  }
+
+  const existingSessions = JSON.parse(localStorage.getItem('crp_sessions') || '[]');
+  const demoIds = demoSessions.map(s => s.id);
+  const filtered = existingSessions.filter(s => !demoIds.includes(s.id));
+  localStorage.setItem('crp_sessions', JSON.stringify([...filtered, ...demoSessions]));
+
+  // Limpiar seed viejo si existía
+  localStorage.removeItem('crp_seeded_v1');
+  localStorage.setItem(SEED_KEY, '1');
+})();
+
+// Auto-login si hay sesión guardada
+document.addEventListener('DOMContentLoaded', () => {
+  const KEY_CURRENT = 'crp_current', KEY_USERS = 'crp_users';
+  try {
+    const email = JSON.parse(localStorage.getItem(KEY_CURRENT));
+    if (!email) return;
+    const users = JSON.parse(localStorage.getItem(KEY_USERS)) || [];
+    const user = users.find(u => u.email === email);
+    if (!user) return;
+    document.getElementById('login-email').value = email;
+    document.getElementById('login-pass').value = user.pass;
+    App.login();
+  } catch { /* sesión no válida, se queda en auth */ }
+});
+  </script>
+</body>
+</html>
